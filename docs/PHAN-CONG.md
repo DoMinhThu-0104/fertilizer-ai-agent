@@ -16,6 +16,8 @@ Mỗi nhánh làm một việc nhỏ, có một issue, một Pull Request vào `
 5. `ai-04-chong-chen-kiem-duyet-dau-ra` (cần 1)
 6. `a-10-phan-quyen-phe-duyet` (cần 1)
 
+Nhánh backend độc lập về git nên gộp kiểu nào cũng được. Nhánh frontend xếp chồng (fe-02 xây trên fe-01, fe-03 trên fe-02, fe-04 trên fe-01), nên gộp bằng "Create a merge commit" hoặc "Rebase and merge", không dùng Squash.
+
 Nhóm frontend: `fe-01` trước, rồi `fe-02`, `fe-03`, `fe-04` (fe-03 cần fe-02). Nhóm `test-01`, `ai-05`, `docs-01` gộp lúc nào cũng được.
 
 Sau mỗi lần gộp, người mở nhánh kế tiếp chạy `git fetch && git rebase origin/develop`.
