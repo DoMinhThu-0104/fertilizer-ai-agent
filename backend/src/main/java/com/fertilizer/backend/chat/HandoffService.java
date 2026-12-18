@@ -17,6 +17,8 @@ public class HandoffService {
     public static final Set<String> REASONS =
             Set.of("KHACH_YEU_CAU", "GIAM_GIA", "HUY_DON", "HOAN_TIEN", "KHIEU_NAI", "KHAC");
 
+    private static final Set<String> APPROVAL_KINDS = Set.of("GIAM_GIA", "HUY_DON", "HOAN_TIEN");
+
     public record HandoffItem(long id, String pageId, String senderId, String reason,
                               OffsetDateTime handoffAt, OffsetDateTime lastMessageAt) {}
 
@@ -35,15 +37,25 @@ public class HandoffService {
 
     /** @return true nếu vừa chuyển từ AI sang NGUOI; false nếu đã ở NGUOI hoặc không có hội thoại */
     public boolean toHuman(String pageId, String senderId, String reason) {
-        return jdbc.sql("""
+        String normalized = normalizeReason(reason);
+        boolean changed = jdbc.sql("""
                 UPDATE conversation
                 SET status = 'NGUOI', handoff_reason = :reason, handoff_at = now()
                 WHERE page_id = :page AND sender_id = :sender AND status = 'AI'
                 """)
-                .param("reason", normalizeReason(reason))
+                .param("reason", normalized)
                 .param("page", pageId)
                 .param("sender", senderId)
                 .update() == 1;
+        if (changed && APPROVAL_KINDS.contains(normalized)) {
+            // Yêu cầu vượt quyền: tạo phiếu chờ người có quyền duyệt.
+            jdbc.sql("""
+                    INSERT INTO approval_request(conversation_id, kind)
+                    SELECT id, :kind FROM conversation WHERE page_id = :page AND sender_id = :sender
+                    """)
+                    .param("kind", normalized).param("page", pageId).param("sender", senderId).update();
+        }
+        return changed;
     }
 
     /** @return true nếu vừa trả từ NGUOI về AI */
