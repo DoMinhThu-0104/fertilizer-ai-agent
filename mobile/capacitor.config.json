@@ -1,0 +1,6 @@
+{
+  "appId": "vn.edu.hutech.phanbonai",
+  "appName": "Phân Bón AI",
+  "webDir": "www",
+  "server": { "url": "https://THAY-BANG-DIA-CHI-WEB-DA-DEPLOY", "cleartext": false }
+}
