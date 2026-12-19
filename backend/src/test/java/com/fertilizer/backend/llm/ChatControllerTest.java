@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,7 +28,7 @@ class ChatControllerTest {
 
     @Test
     void withoutLoginIsUnauthorized() throws Exception {
-        mvc.perform(post("/api/chat")
+        mvc.perform(post("/api/chat").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"hi\"}"))
             .andExpect(status().isUnauthorized());
     }
@@ -36,7 +38,7 @@ class ChatControllerTest {
     void returnsReplyFromLlm() throws Exception {
         when(llm.chat(anyString(), anyString(), anyList())).thenReturn(new LlmClient.Reply("Chào bạn", "test-model"));
 
-        mvc.perform(post("/api/chat")
+        mvc.perform(post("/api/chat").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"Xin chào\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.reply").value("Chào bạn"))
@@ -46,7 +48,7 @@ class ChatControllerTest {
     @Test
     @WithMockUser
     void blankMessageIsBadRequest() throws Exception {
-        mvc.perform(post("/api/chat")
+        mvc.perform(post("/api/chat").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"  \"}"))
             .andExpect(status().isBadRequest());
     }
@@ -56,7 +58,7 @@ class ChatControllerTest {
     void llmFailureReturns503() throws Exception {
         when(llm.chat(anyString(), anyString(), anyList())).thenThrow(new LlmException("hết model"));
 
-        mvc.perform(post("/api/chat")
+        mvc.perform(post("/api/chat").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"Xin chào\"}"))
             .andExpect(status().isServiceUnavailable());
     }
