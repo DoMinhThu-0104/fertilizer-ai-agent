@@ -55,6 +55,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/approvals/*/decide").hasRole("MANAGER")
                 .requestMatchers("/api/audit/**").hasRole("MANAGER")
                 .requestMatchers(HttpMethod.POST, "/api/products", "/api/products/*/update", "/api/customers/*/update").hasRole("MANAGER")
+                .requestMatchers(HttpMethod.POST, "/api/knowledge", "/api/knowledge/*/update", "/api/knowledge/*/delete", "/api/bot-settings").hasRole("MANAGER")
                 .requestMatchers("/api/customers/*/link-code").hasAnyRole("STAFF", "MANAGER")
                 .anyRequest().authenticated())
             .formLogin(f -> f.loginProcessingUrl("/api/login")

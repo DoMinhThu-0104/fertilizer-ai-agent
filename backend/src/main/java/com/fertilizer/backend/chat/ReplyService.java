@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.fertilizer.backend.llm.AgentService;
 import com.fertilizer.backend.llm.LlmClient;
+import com.fertilizer.backend.settings.BotSettingsService;
 
 /**
  * Soạn câu trả lời bằng AI rồi gửi cho khách và lưu tin gửi đi. Được ReplyWorker gọi trên luồng nền.
@@ -26,12 +27,15 @@ public class ReplyService {
     private final MessengerSender sender;
     private final MessageStore store;
     private final HandoffService handoff;
+    private final BotSettingsService settings;
 
-    public ReplyService(AgentService agent, MessengerSender sender, MessageStore store, HandoffService handoff) {
+    public ReplyService(AgentService agent, MessengerSender sender, MessageStore store, HandoffService handoff,
+                        BotSettingsService settings) {
         this.agent = agent;
         this.sender = sender;
         this.store = store;
         this.handoff = handoff;
+        this.settings = settings;
     }
 
     public void reply(MessengerEvent event) {
@@ -39,6 +43,11 @@ public class ReplyService {
         try {
             if (store.isHandedToHuman(event.pageId(), event.senderId())) {
                 return; // nhân viên đang xử lý, AI không chen vào
+            }
+            if (!settings.botEnabled()) {
+                // Công tắc bot đang tắt: tin đã được lưu, không gọi mô hình, chuyển hội thoại cho nhân viên.
+                handoff.toHuman(event.pageId(), event.senderId(), HandoffService.BOT_DISABLED);
+                return;
             }
             if (HumanRequestDetector.asksForHuman(event.text())) {
                 handoff.toHuman(event.pageId(), event.senderId(), "KHACH_YEU_CAU");
