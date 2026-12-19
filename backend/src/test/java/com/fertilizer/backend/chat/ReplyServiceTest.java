@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fertilizer.backend.llm.AgentService;
 import com.fertilizer.backend.llm.LlmClient;
+import com.fertilizer.backend.settings.BotSettingsService;
 
 class ReplyServiceTest {
 
@@ -22,7 +23,12 @@ class ReplyServiceTest {
     private final MessengerSender sender = mock(MessengerSender.class);
     private final MessageStore store = mock(MessageStore.class);
     private final HandoffService handoff = mock(HandoffService.class);
-    private final ReplyService service = new ReplyService(agent, sender, store, handoff);
+    private final BotSettingsService settings = mock(BotSettingsService.class);
+    private final ReplyService service = new ReplyService(agent, sender, store, handoff, settings);
+
+    {
+        when(settings.botEnabled()).thenReturn(true);
+    }
 
     private final MessengerEvent event = new MessengerEvent("P1", "U1", "mid.in1", "Giá phân DAP?", Instant.now());
 

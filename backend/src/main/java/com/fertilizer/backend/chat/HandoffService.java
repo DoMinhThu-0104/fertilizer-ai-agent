@@ -14,8 +14,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class HandoffService {
 
+    /** Lý do hội thoại chuyển sang nhân viên khi quản lý tắt bot (FE-08). */
+    public static final String BOT_DISABLED = "BOT_TAT";
+
     public static final Set<String> REASONS =
-            Set.of("KHACH_YEU_CAU", "GIAM_GIA", "HUY_DON", "HOAN_TIEN", "KHIEU_NAI", "KHAC");
+            Set.of("KHACH_YEU_CAU", "GIAM_GIA", "HUY_DON", "HOAN_TIEN", "KHIEU_NAI", "KHAC", BOT_DISABLED);
 
     private static final Set<String> APPROVAL_KINDS = Set.of("GIAM_GIA", "HUY_DON", "HOAN_TIEN");
 

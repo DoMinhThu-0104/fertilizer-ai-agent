@@ -5,6 +5,11 @@ import { isManager, readSession, sameOrigin } from '@/lib/session';
 const ALLOW: { m: string; re: RegExp; manager?: boolean }[] = [
   { m: 'POST', re: /^chat$/ },
   { m: 'GET', re: /^stats$/ },
+  { m: 'GET', re: /^knowledge$/ },
+  { m: 'POST', re: /^knowledge$/, manager: true },
+  { m: 'POST', re: /^knowledge\/\d+\/(update|delete)$/, manager: true },
+  { m: 'GET', re: /^bot-settings$/ },
+  { m: 'POST', re: /^bot-settings$/, manager: true },
   { m: 'GET', re: /^handoffs$/ },
   { m: 'GET', re: /^conversations\/\d+\/messages$/ },
   { m: 'POST', re: /^handoffs\/\d+\/return-to-ai$/ },
