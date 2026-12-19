@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                 .requestMatchers("/api/auth/pending", "/api/auth/users/**").hasRole("MANAGER")
                 .requestMatchers("/api/approvals/*/decide").hasRole("MANAGER")
+                .requestMatchers("/api/audit/**").hasRole("MANAGER")
                 .requestMatchers("/api/customers/*/link-code").hasAnyRole("STAFF", "MANAGER")
                 .anyRequest().authenticated())
             .formLogin(f -> f.loginProcessingUrl("/api/login")
