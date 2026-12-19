@@ -5,10 +5,14 @@ import { useEffect, useState } from 'react';
 import { LayoutDashboard, Inbox, ShieldCheck, Users, BookOpen, Megaphone, ScrollText, SlidersHorizontal, Smartphone, Moon, Sun, Sprout, UserCheck, LogOut, Package, ClipboardList } from 'lucide-react';
 import clsx from 'clsx';
 import { MockBanner } from '@/components/ui';
-const nav = [
+type BadgeKey = 'handoff' | 'approvals';
+type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; badge?: BadgeKey; mgr?: boolean };
+type Stats = { openHandoffs?: unknown; pendingApprovals?: unknown };
+const positive = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
+const nav: NavItem[] = [
   { href: '/', label: 'Tổng quan', icon: LayoutDashboard },
-  { href: '/handoff', label: 'Chuyển người', icon: Inbox, badge: 3 },
-  { href: '/approvals', label: 'Chờ duyệt', icon: ShieldCheck, badge: 3, mgr: true },
+  { href: '/handoff', label: 'Chuyển người', icon: Inbox, badge: 'handoff' },
+  { href: '/approvals', label: 'Chờ duyệt', icon: ShieldCheck, badge: 'approvals', mgr: true },
   { href: '/products', label: 'Sản phẩm', icon: Package },
   { href: '/customers', label: 'Khách hàng', icon: Users },
   { href: '/orders', label: 'Đơn hàng', icon: ClipboardList },
@@ -24,6 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<{ username: string; roles: string[] } | null | undefined>(undefined);
   const [dark, setDark] = useState(false);
+  const [counts, setCounts] = useState<Record<BadgeKey, number>>({ handoff: 0, approvals: 0 });
   useEffect(() => { setDark(localStorage.getItem('theme') === 'dark'); }, []);
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {} }, [dark]);
   const open = path.startsWith('/login') || path.startsWith('/portal');
@@ -37,6 +42,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
     });
     return () => { off = true; };
   }, [path, open, router]);
+  // Số đỏ ở thanh bên lấy từ /api/backend/stats; 0, thiếu hoặc lỗi thì không hiện.
+  useEffect(() => {
+    if (open || !user) return;
+    let off = false;
+    fetch('/api/backend/stats', { cache: 'no-store' })
+      .then(r => (r.ok ? (r.json() as Promise<Stats>) : null))
+      .catch(() => null)
+      .then(s => { if (!off) setCounts({ handoff: positive(s?.openHandoffs), approvals: positive(s?.pendingApprovals) }); });
+    return () => { off = true; };
+  }, [path, open, user]);
   async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); setUser(null); router.replace('/login'); }
   if (open) return <>{children}</>;
   if (!user) return <div className="grid min-h-dvh place-items-center text-sm text-muted-fg">Đang kiểm tra đăng nhập…</div>;
@@ -52,7 +67,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2 px-2 py-3 font-bold"><span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-fg"><Sprout size={18} /></span>Phân Bón AI</div>
         {items.map(n => (
           <Link key={n.href} href={n.href} className={clsx('flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium', active(n.href) ? 'bg-primary text-primary-fg' : 'text-muted-fg hover:bg-muted')}>
-            <n.icon size={18} />{n.label}{n.badge && <span className="ml-auto rounded-full bg-danger px-1.5 text-[11px] text-white">{n.badge}</span>}
+            <n.icon size={18} />{n.label}{n.badge && counts[n.badge] > 0 && <span className="ml-auto rounded-full bg-danger px-1.5 text-[11px] text-white">{counts[n.badge]}</span>}
           </Link>))}
         <div className="mt-auto flex flex-col gap-1">
           <div className="px-3 py-1 text-xs text-muted-fg">{user.username} · {manager ? 'Quản lý' : 'Nhân viên'}</div>
@@ -66,7 +81,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <nav className="fixed inset-x-0 bottom-0 z-20 grid border-t bg-card lg:hidden" style={{ gridTemplateColumns: `repeat(${mobile.length + 1}, minmax(0, 1fr))` }}>
         {mobile.map(n => (
           <Link key={n.href} href={n.href} className={clsx('relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px]', active(n.href) ? 'text-primary font-semibold' : 'text-muted-fg')}>
-            <n.icon size={20} />{n.label}{n.badge && <span className="absolute right-4 top-1.5 size-2 rounded-full bg-danger" />}
+            <n.icon size={20} />{n.label}{n.badge && counts[n.badge] > 0 && <span className="absolute right-4 top-1.5 size-2 rounded-full bg-danger" />}
           </Link>))}
         <button onClick={logout} className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] text-muted-fg"><LogOut size={20} />Thoát</button>
       </nav>
