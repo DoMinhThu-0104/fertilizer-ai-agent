@@ -2,14 +2,16 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, Inbox, ShieldCheck, Users, BookOpen, Megaphone, ScrollText, SlidersHorizontal, Smartphone, Moon, Sun, Sprout, UserCheck, LogOut } from 'lucide-react';
+import { LayoutDashboard, Inbox, ShieldCheck, Users, BookOpen, Megaphone, ScrollText, SlidersHorizontal, Smartphone, Moon, Sun, Sprout, UserCheck, LogOut, Package, ClipboardList } from 'lucide-react';
 import clsx from 'clsx';
 import { MockBanner } from '@/components/ui';
 const nav = [
   { href: '/', label: 'Tổng quan', icon: LayoutDashboard },
   { href: '/handoff', label: 'Chuyển người', icon: Inbox, badge: 3 },
   { href: '/approvals', label: 'Chờ duyệt', icon: ShieldCheck, badge: 3, mgr: true },
+  { href: '/products', label: 'Sản phẩm', icon: Package },
   { href: '/customers', label: 'Khách hàng', icon: Users },
+  { href: '/orders', label: 'Đơn hàng', icon: ClipboardList },
   { href: '/knowledge', label: 'Tri thức', icon: BookOpen },
   { href: '/marketing', label: 'Marketing', icon: Megaphone },
   { href: '/audit', label: 'Nhật ký', icon: ScrollText, mgr: true },

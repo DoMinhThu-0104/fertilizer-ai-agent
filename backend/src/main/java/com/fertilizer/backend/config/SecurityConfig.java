@@ -2,6 +2,7 @@ package com.fertilizer.backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -52,6 +53,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/pending", "/api/auth/users/**").hasRole("MANAGER")
                 .requestMatchers("/api/approvals/*/decide").hasRole("MANAGER")
                 .requestMatchers("/api/audit/**").hasRole("MANAGER")
+                .requestMatchers(HttpMethod.POST, "/api/products", "/api/products/*/update", "/api/customers/*/update").hasRole("MANAGER")
                 .requestMatchers("/api/customers/*/link-code").hasAnyRole("STAFF", "MANAGER")
                 .anyRequest().authenticated())
             .formLogin(f -> f.loginProcessingUrl("/api/login")
