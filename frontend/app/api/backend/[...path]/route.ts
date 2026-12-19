@@ -13,6 +13,16 @@ const ALLOW: { m: string; re: RegExp; manager?: boolean }[] = [
   { m: 'POST', re: /^customers\/\d+\/link-code$/ },
   { m: 'GET', re: /^auth\/pending$/, manager: true },
   { m: 'POST', re: /^auth\/users\/\d+\/(approve|reject)$/, manager: true },
+  { m: 'GET', re: /^products$/ },
+  { m: 'POST', re: /^products$/, manager: true },
+  { m: 'POST', re: /^products\/\d+\/update$/, manager: true },
+  { m: 'GET', re: /^customers$/ },
+  { m: 'POST', re: /^customers$/ },
+  { m: 'POST', re: /^customers\/\d+\/update$/, manager: true },
+  { m: 'GET', re: /^orders$/ },
+  { m: 'GET', re: /^orders\/\d+\/lines$/ },
+  { m: 'POST', re: /^orders$/ },
+  { m: 'POST', re: /^orders\/\d+\/status$/ },
 ];
 
 export const maxDuration = 60;
