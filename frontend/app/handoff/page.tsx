@@ -4,7 +4,7 @@ import { handoffs } from '@/lib/mock';
 import { useLive, Source } from '@/components/live';
 
 type Item = { id: number; pageId: string; senderId: string; reason: string; handoffAt: string; lastMessageAt: string };
-const REASON: Record<string, string> = { KHACH_YEU_CAU: 'Khách xin gặp người', GIAM_GIA: 'Đòi giảm giá', HUY_DON: 'Hủy đơn', HOAN_TIEN: 'Hoàn tiền', KHIEU_NAI: 'Khiếu nại', KHAC: 'Khác' };
+const REASON: Record<string, string> = { KHACH_YEU_CAU: 'Khách xin gặp người', GIAM_GIA: 'Đòi giảm giá', HUY_DON: 'Hủy đơn', HOAN_TIEN: 'Hoàn tiền', KHIEU_NAI: 'Khiếu nại', BOT_TAT: 'Bot đang tắt', KHAC: 'Khác' };
 const mins = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
 const SLA = 15;
 
