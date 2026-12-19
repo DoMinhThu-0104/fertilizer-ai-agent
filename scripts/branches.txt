@@ -1,0 +1,14 @@
+# nhánh | vai | nhãn | tiêu đề issue | mô tả ngắn   (theo thứ tự GỘP vào develop)
+feature/a-07-nhat-ky-kiem-soat|A|backend|A-07: Nhật ký kiểm soát (audit log)|Bảng audit_log chỉ ghi thêm (V15), AuditLog service, GET /api/audit. Tiêu chí: ghi được và đọc lại; không ghi nội dung nhạy cảm.
+feature/a-08-du-lieu-nghiep-vu|A|backend|A-08: Dữ liệu nghiệp vụ tối thiểu và bảng liên kết|Migration V16 (product, customer, sales_order, link_code, customer_link) và LookupService. Tiêu chí: Flyway chạy sạch trên PostgreSQL mới.
+feature/ai-03-cong-cu-tra-cuu|B|backend,ai|AI-03: Công cụ tra giá, tồn, đơn, công nợ|Ba công cụ cho AI; danh tính khách lấy từ hội thoại, không từ tham số AI. Tiêu chí: LookupToolsTest xanh; hỏi giá qua /api/chat với seed-dev.sql đúng số.
+feature/a-09-lien-ket-khach|A|backend,security|A-09: Liên kết khách bằng mã một lần|Cấp mã (nhân viên), đổi mã (khách nhắn), hết hạn 15 phút, khóa sau 5 lần sai. Cần thêm test tích hợp có PostgreSQL.
+feature/ai-04-chong-chen-kiem-duyet-dau-ra|B|backend,security,ai|AI-04: Chống chèn chỉ dẫn và kiểm duyệt đầu ra|SafetyGuard (lớp 4 và 5), mã canary trong prompt, ghi audit khi chặn. Tiêu chí: SafetyGuardTest xanh; thử thủ công vài câu chèn chỉ dẫn.
+feature/a-10-phan-quyen-phe-duyet|A|backend,security|A-10: Đăng nhập theo phiên, phân vai, phiếu duyệt|SecurityConfig (STAFF, MANAGER, CSRF), approval_request (V17), tạo phiếu khi AI chuyển giảm giá/hủy đơn/hoàn tiền. Tiêu chí: SecurityRolesTest xanh.
+feature/fe-01-khung-giao-dien|C|frontend|FE-01: Khung giao diện web (dữ liệu mẫu)|Next.js 16, 9 màn hình, biểu ngữ dữ liệu mẫu, CI frontend. Tiêu chí: npm ci, tsc, next build xanh trong CI.
+feature/fe-02-noi-api-that|C|frontend|FE-02: Nối API thật qua proxy|Proxy phía máy chủ có danh sách đường dẫn cho phép; trang Chuyển người và Nhật ký dùng dữ liệu thật, rơi về dữ liệu mẫu khi backend tắt.
+feature/fe-03-trang-duyet-that|C|frontend|FE-03: Trang duyệt dùng dữ liệu thật|Danh sách phiếu chờ và nút Duyệt/Từ chối gọi POST /api/approvals/{id}/decide.
+feature/fe-04-app-pwa-di-dong|C|frontend|FE-04: App di động (PWA và Capacitor)|Service worker, manifest, thư mục mobile/. Tiêu chí: cài PWA trên Android; thử build APK bằng Android Studio.
+feature/test-01-kiem-thu-webhook-messenger|C|test|TEST-01: Kiểm thử webhook và Messenger thật|Script gửi webhook có chữ ký HMAC và kịch bản 6 tình huống cần chụp ảnh cho báo cáo.
+feature/ai-05-so-sanh-cau-hinh|B|ai,docs|AI-05: Bộ chạy so sánh bốn cấu hình|eval/compare.py và dữ liệu mẫu. Tiêu chí: chạy được với Ollama và Gemini; ghi kết quả vào báo cáo kèm cách chấm.
+feature/docs-01-huong-dan-nhom-va-issue|A|docs|DOC-01: Hướng dẫn nhóm, script issue và PR|Phân công theo vai, danh sách nhánh, script tạo issue/PR.
