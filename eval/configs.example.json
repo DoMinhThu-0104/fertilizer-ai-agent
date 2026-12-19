@@ -1,0 +1,6 @@
+[
+ {"name":"qwen_goc_rag","base_url":"http://localhost:11434/v1","api_key":"ollama","model":"qwen3:4b","use_context":true},
+ {"name":"qwen_ft_rag","base_url":"http://localhost:11434/v1","api_key":"ollama","model":"cskh-qwen3-ft","use_context":true},
+ {"name":"gemini_rag","base_url":"https://generativelanguage.googleapis.com/v1beta/openai","api_key":"env:GEMINI_API_KEY","model":"gemini-2.5-flash","use_context":true},
+ {"name":"gemini_khong_du_lieu","base_url":"https://generativelanguage.googleapis.com/v1beta/openai","api_key":"env:GEMINI_API_KEY","model":"gemini-2.5-flash","use_context":false}
+]
