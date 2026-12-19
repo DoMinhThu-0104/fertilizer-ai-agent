@@ -27,3 +27,6 @@ replay_pid*
 .env
 .env.*
 !.env.example
+
+# Ánh xạ nhánh→issue do scripts/create-issues.sh tạo
+scripts/.issue-map
