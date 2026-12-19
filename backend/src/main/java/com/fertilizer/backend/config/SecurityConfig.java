@@ -26,6 +26,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 public class SecurityConfig {
 
     static final String WEBHOOK_PATH = "/webhooks/facebook";
+    static final String HEALTH_PATH = "/api/health";
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -48,7 +49,7 @@ public class SecurityConfig {
                         || request.getRequestURI().equals("/api/auth/register")
                         || request.getHeader("Authorization") != null))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(WEBHOOK_PATH).permitAll()
+                .requestMatchers(WEBHOOK_PATH, HEALTH_PATH).permitAll()
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                 .requestMatchers("/api/auth/pending", "/api/auth/users/**").hasRole("MANAGER")
                 .requestMatchers("/api/approvals/*/decide").hasRole("MANAGER")
