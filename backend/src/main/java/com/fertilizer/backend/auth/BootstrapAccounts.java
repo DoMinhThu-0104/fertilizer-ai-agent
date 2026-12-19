@@ -9,7 +9,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Tạo sẵn tài khoản admin (MANAGER) và staff (STAFF) nếu chưa có. Mật khẩu lấy từ cấu hình; nếu trống thì ngẫu nhiên và ghi ra nhật ký một lần. */
+/** Tạo sẵn tài khoản admin (MANAGER) và staff (STAFF) nếu chưa có. Mật khẩu lấy từ cấu hình; nếu trống thì ngẫu nhiên và KHÔNG ghi ra nhật ký. */
 @Component
 public class BootstrapAccounts implements ApplicationRunner {
 
@@ -39,8 +39,11 @@ public class BootstrapAccounts implements ApplicationRunner {
         }
         String password = configured;
         if (password == null || password.isBlank()) {
+            // Không ghi mật khẩu ra nhật ký: tài khoản được tạo với mật khẩu ngẫu nhiên không ai biết.
+            // Đặt APP_ADMIN_PASSWORD / APP_STAFF_PASSWORD (hoặc dùng đăng ký + duyệt) để đăng nhập được.
             password = UUID.randomUUID().toString();
-            log.warn("Chưa cấu hình mật khẩu cho '{}'; mật khẩu ngẫu nhiên cho tài khoản mới tạo: {}", username, password);
+            log.warn("Chưa cấu hình mật khẩu cho '{}'; tài khoản được tạo với mật khẩu ngẫu nhiên không ghi ra nhật ký. "
+                    + "Hãy đặt biến môi trường mật khẩu trước khi chạy lần đầu trên CSDL mới.", username);
         }
         accounts.ensureActive(username, password, fullName, role);
     }

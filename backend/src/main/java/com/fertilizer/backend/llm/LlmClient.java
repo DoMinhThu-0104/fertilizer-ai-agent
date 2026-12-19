@@ -15,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -207,6 +208,10 @@ public class LlmClient {
                 } catch (ResourceAccessException e) {
                     last = e;
                     log.warn("LLM {} timeout/lỗi mạng (lần {}): {}", model, attempt, e.getMessage());
+                } catch (RestClientException e) {
+                    // Phản hồi không đọc được (ví dụ JSON lỗi): thử lại, hết lượt thì qua model dự phòng
+                    last = e;
+                    log.warn("LLM {} lỗi đọc phản hồi (lần {}): {}", model, attempt, e.toString());
                 }
                 if (attempt < ATTEMPTS_PER_MODEL) {
                     pause(1000L * attempt);
