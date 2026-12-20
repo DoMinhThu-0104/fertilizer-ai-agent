@@ -1,10 +1,11 @@
-// Phiên đăng nhập của web: thông tin đăng nhập được mã hóa AES-256-GCM trong cookie httpOnly,
-// chỉ máy chủ Next đọc được. Cần biến môi trường AUTH_SECRET (từ 16 ký tự, giữ ngoài Git).
+// Phiên đăng nhập của web: token do backend cấp được mã hóa AES-256-GCM trong cookie httpOnly.
+// Không còn lưu mật khẩu người dùng trong cookie (SEC-04).
+// Cần biến môi trường AUTH_SECRET (từ 16 ký tự, nên >= 32 ký tự, giữ ngoài Git).
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 
 export const COOKIE = 'fb_session';
 export const TTL_SECONDS = 8 * 3600;
-export type Session = { u: string; p: string; roles: string[]; exp: number };
+export type Session = { u: string; token: string; roles: string[]; exp: number };
 
 function key() {
   const s = process.env.AUTH_SECRET;
@@ -26,8 +27,9 @@ export function readSession(req: Request): Session | null {
     const b = Buffer.from(m[1], 'base64url');
     const d = createDecipheriv('aes-256-gcm', key(), b.subarray(0, 12));
     d.setAuthTag(b.subarray(12, 28));
-    const s = JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')) as Session;
-    return s.exp > Date.now() ? s : null;
+    const s = JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')) as Partial<Session>;
+    if (!s.u || !s.token || typeof s.exp !== 'number') return null;
+    return s.exp > Date.now() ? { u: s.u, token: s.token, roles: Array.isArray(s.roles) ? s.roles : [], exp: s.exp } : null;
   } catch {
     return null;
   }

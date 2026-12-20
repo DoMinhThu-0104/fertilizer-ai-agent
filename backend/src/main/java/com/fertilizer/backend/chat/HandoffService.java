@@ -4,13 +4,17 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import javax.sql.DataSource;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
-/** Chuyển hội thoại giữa AI và nhân viên. */
+import com.fertilizer.backend.audit.AuditLog;
+
+/** Chuyển hội thoại giữa AI và nhân viên, và gửi phản hồi của nhân viên qua Messenger (CHAT-01). */
 @Service
 public class HandoffService {
 
@@ -27,10 +31,18 @@ public class HandoffService {
 
     public record MessageItem(String direction, String body, OffsetDateTime sentAt) {}
 
-    private final JdbcClient jdbc;
+    public record ReplyTarget(long id, String pageId, String senderId, String status) {}
 
-    public HandoffService(DataSource dataSource) {
+    private final JdbcClient jdbc;
+    private final MessengerSender sender;
+    private final MessageStore messages;
+    private final AuditLog audit;
+
+    public HandoffService(DataSource dataSource, MessengerSender sender, MessageStore messages, AuditLog audit) {
         this.jdbc = JdbcClient.create(dataSource);
+        this.sender = sender;
+        this.messages = messages;
+        this.audit = audit;
     }
 
     /** Lý do lạ (do AI tự bịa) thì quy về KHAC. */
@@ -86,6 +98,43 @@ public class HandoffService {
                         rs.getObject("handoff_at", OffsetDateTime.class),
                         rs.getObject("last_message_at", OffsetDateTime.class)))
                 .list();
+    }
+
+    /** Tìm hội thoại theo mã để nhân viên gửi trả lời. */
+    public Optional<ReplyTarget> findById(long conversationId) {
+        return jdbc.sql("SELECT id, page_id, sender_id, status FROM conversation WHERE id = :id")
+                .param("id", conversationId)
+                .query((rs, i) -> new ReplyTarget(
+                        rs.getLong("id"),
+                        rs.getString("page_id"),
+                        rs.getString("sender_id"),
+                        rs.getString("status")))
+                .optional();
+    }
+
+    /**
+     * CHAT-01: Nhân viên trả lời trực tiếp khách qua Messenger và lưu lại vào hội thoại.
+     * Lưu cả khi Messenger báo lỗi cửa sổ 24h với tiền tố [LOI_GUI] để không làm mất nội dung nhân viên gõ.
+     */
+    public String replyAsStaff(long conversationId, String text, String staffUsername) {
+        ReplyTarget target = findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hội thoại"));
+        String clean = text == null ? "" : text.strip();
+        if (clean.isEmpty()) {
+            throw new IllegalArgumentException("Nội dung trả lời không được để trống");
+        }
+        try {
+            String mid = sender.send(target.senderId(), clean);
+            String storedMid = (mid == null || mid.isBlank()) ? "staff-" + UUID.randomUUID() : mid;
+            messages.saveOutgoing(target.pageId(), target.senderId(), storedMid, clean);
+            audit.record(staffUsername, "HANDOFF_REPLY", "conversation:" + conversationId, null);
+            return storedMid;
+        } catch (MessengerException e) {
+            messages.saveOutgoing(target.pageId(), target.senderId(), "staff-err-" + UUID.randomUUID(),
+                    "[Gửi Messenger thất bại] " + clean);
+            audit.record(staffUsername, "HANDOFF_REPLY_FAILED", "conversation:" + conversationId, null);
+            throw e;
+        }
     }
 
     /** Tối đa 50 tin gần nhất, cũ trước, để nhân viên đọc ngữ cảnh. */

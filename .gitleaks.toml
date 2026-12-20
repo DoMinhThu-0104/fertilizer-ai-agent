@@ -1,0 +1,13 @@
+title = "fertilizer-ai-agent gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Bỏ qua dữ liệu kiểm thử giả và tài liệu"
+paths = [
+  '''backend/src/test/.*''',
+  '''eval/cases\.sample\.jsonl$''',
+  '''docs/.*\.md$''',
+  '''frontend/lib/mock\.ts$''',
+]
