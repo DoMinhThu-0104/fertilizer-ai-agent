@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, ShieldCheck, Sprout, User, MessageSquareText } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, ShieldCheck, Sprout, User, MessageSquareText } from 'lucide-react';
 import { GoogleSignInButton } from '@/components/auth/google-button';
 
 export default function Login() {
@@ -14,6 +14,46 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [serverReady, setServerReady] = useState(false);
+  const [waking, setWaking] = useState(true);
+
+  useEffect(() => {
+    let off = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    const maxAttempts = 20;
+
+    async function ping() {
+      attempts += 1;
+      try {
+        const r = await fetch('/api/health', { cache: 'no-store' });
+        if (r.ok) {
+          const j = (await r.json().catch(() => null)) as { status?: unknown } | null;
+          if (j?.status === 'UP') {
+            if (!off) {
+              setServerReady(true);
+              setWaking(false);
+            }
+            return;
+          }
+        }
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời khi máy chủ đang thức dậy.
+      }
+      if (off) return;
+      if (attempts >= maxAttempts) {
+        setWaking(false);
+        return;
+      }
+      timer = setTimeout(ping, 3000);
+    }
+
+    ping();
+    return () => {
+      off = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const handleGoogleSuccess = useCallback(() => {
     router.replace('/');
@@ -96,6 +136,16 @@ export default function Login() {
                   : 'Tài khoản mới cần được quản lý duyệt trước khi đăng nhập.'}
               </p>
             </div>
+
+            {waking && !serverReady && (
+              <p
+                role="status"
+                className="flex items-center gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-muted-fg"
+              >
+                <Loader2 size={14} className="shrink-0 animate-spin text-warn" />
+                Đang kết nối máy chủ...
+              </p>
+            )}
 
             {msg && (
               <p
