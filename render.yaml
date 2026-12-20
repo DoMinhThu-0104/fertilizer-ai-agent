@@ -1,0 +1,71 @@
+# ============================================
+# Phân Bón AI Agent — Render Blueprint (Free)
+# ============================================
+# Giá trị bí mật đặt trực tiếp trên Render Dashboard (sync: false),
+# không bao giờ lưu giá trị thật trong Git.
+# Xem hướng dẫn: docs/trien-khai.md
+# ============================================
+
+services:
+  - type: web
+    name: fertilizer-ai-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    # Liveness nhẹ (không chạm DB), tránh đánh thức Neon vô ích
+    healthCheckPath: /api/health/live
+    autoDeploy: false
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: TZ
+        value: Asia/Ho_Chi_Minh
+
+      # ── Neon PostgreSQL ──
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_PORT
+        value: "5432"
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_SSLMODE
+        value: require
+
+      # ── Tài khoản mặc định ──
+      - key: APP_ADMIN_PASSWORD
+        sync: false
+      - key: APP_STAFF_PASSWORD
+        sync: false
+
+      # ── LLM (Gemini OpenAI-compatible) ──
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini-3.1-flash-lite
+      - key: LLM_FALLBACK_MODEL
+        sync: false
+
+      # ── Meta Messenger Webhook & Send API ──
+      - key: FB_APP_SECRET
+        sync: false
+      - key: FB_VERIFY_TOKEN
+        sync: false
+      - key: FB_PAGE_ACCESS_TOKEN
+        sync: false
+
+      # ── Google Identity Services (tùy chọn, AUTH-01) ──
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+      # ── Canary bảo mật cho bộ kiểm duyệt đầu ra AI ──
+      - key: AGENT_CANARY
+        generateValue: true

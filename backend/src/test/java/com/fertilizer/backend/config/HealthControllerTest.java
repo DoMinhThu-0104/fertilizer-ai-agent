@@ -28,6 +28,14 @@ class HealthControllerTest {
     }
 
     @Test
+    void liveHealthIsPublicAndReturnsOnlyStatusUp() throws Exception {
+        mvc.perform(get("/api/health/live"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT));
+    }
+
+    @Test
     void otherApisStillRequireAuthentication() throws Exception {
         for (String path : new String[] {
             "/api/products",
