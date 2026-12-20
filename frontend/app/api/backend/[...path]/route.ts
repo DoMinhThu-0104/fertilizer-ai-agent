@@ -1,4 +1,4 @@
-// Proxy phía máy chủ: dùng thông tin đăng nhập của CHÍNH người đang đăng nhập (cookie mã hóa), không còn tài khoản chung.
+// Proxy phía máy chủ: dùng Bearer token của CHÍNH người đang đăng nhập (cookie mã hóa AES-GCM), không giữ mật khẩu (SEC-04).
 // Chỉ cho phép các đường dẫn đã liệt kê; mục manager chỉ vai MANAGER được gọi (backend cũng kiểm tra lại).
 import { isManager, readSession, sameOrigin } from '@/lib/session';
 
@@ -12,6 +12,7 @@ const ALLOW: { m: string; re: RegExp; manager?: boolean }[] = [
   { m: 'POST', re: /^bot-settings$/, manager: true },
   { m: 'GET', re: /^handoffs$/ },
   { m: 'GET', re: /^conversations\/\d+\/messages$/ },
+  { m: 'POST', re: /^handoffs\/\d+\/reply$/ },
   { m: 'POST', re: /^handoffs\/\d+\/return-to-ai$/ },
   { m: 'GET', re: /^audit$/, manager: true },
   { m: 'GET', re: /^approvals$/, manager: true },
@@ -44,10 +45,13 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   if (rule.manager && !isManager(s.roles)) return Response.json({ error: 'cần vai MANAGER' }, { status: 403 });
   if (req.method === 'POST' && !sameOrigin(req)) return Response.json({ error: 'không cho phép' }, { status: 403 });
   const url = new URL(req.url);
-  const auth = Buffer.from(`${s.u}:${s.p}`).toString('base64');
   try {
     const r = await fetch(`${base.replace(/\/$/, '')}/api/${path}${url.search}`, {
-      method: req.method, headers: { Authorization: `Basic ${auth}`, ...(req.method === 'POST' ? { 'Content-Type': 'application/json' } : {}) }, body: req.method === 'POST' ? (await req.text()) || undefined : undefined, cache: 'no-store', signal: AbortSignal.timeout(path === 'chat' ? 55000 : 8000),
+      method: req.method,
+      headers: { Authorization: `Bearer ${s.token}`, ...(req.method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
+      body: req.method === 'POST' ? (await req.text()) || undefined : undefined,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(path === 'chat' ? 55000 : 8000),
     });
     return new Response(await r.text(), { status: r.status, headers: { 'content-type': r.headers.get('content-type') ?? 'application/json' } });
   } catch {

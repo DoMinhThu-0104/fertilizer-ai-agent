@@ -68,18 +68,20 @@ export async function POST(req: Request) {
       try { const j = await r.json(); if (r.status === 423 && j?.message) m = String(j.message); } catch {}
       return Response.json({ error: m }, { status: r.status === 423 ? 423 : 401 });
     }
-    let name = username.toLowerCase();
-    try { const j = await r.json(); if (typeof j?.username === 'string') name = j.username; } catch {}
-    const auth = Buffer.from(`${name}:${password}`).toString('base64');
-    const me = await fetch(`${base}/api/auth/me`, { headers: { Authorization: `Basic ${auth}` }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    if (!me.ok) {
+    const info = (await r.json()) as { username?: string; roles?: string[]; token?: string; expiresAt?: string };
+    if (!info.token || !info.username) {
       recordFailure(ip, Date.now());
-      return Response.json({ error: MSG }, { status: 401 });
+      return Response.json({ error: 'Backend chưa trả token phiên đăng nhập.' }, { status: 502 });
     }
     failedLogins.delete(ip);
-    const info = (await me.json()) as { username: string; roles: string[] };
-    const value = seal({ u: info.username, p: password, roles: info.roles ?? [], exp: Date.now() + TTL_SECONDS * 1000 });
-    return new Response(JSON.stringify({ username: info.username, roles: info.roles ?? [] }), { status: 200, headers: { 'content-type': 'application/json', 'set-cookie': cookieHeader(value, TTL_SECONDS) } });
+    const exp = info.expiresAt ? Date.parse(info.expiresAt) : Date.now() + TTL_SECONDS * 1000;
+    const maxAge = Math.max(60, Math.min(TTL_SECONDS, Math.floor((exp - Date.now()) / 1000)));
+    const roles = Array.isArray(info.roles) ? info.roles : [];
+    const value = seal({ u: info.username, token: info.token, roles, exp });
+    return new Response(
+      JSON.stringify({ username: info.username, roles }),
+      { status: 200, headers: { 'content-type': 'application/json', 'set-cookie': cookieHeader(value, maxAge) } },
+    );
   } catch {
     return Response.json({ error: 'không kết nối được backend' }, { status: 502 });
   }
