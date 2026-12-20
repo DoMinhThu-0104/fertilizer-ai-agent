@@ -63,6 +63,12 @@ export async function POST(req: Request) {
     // Gọi API đăng nhập để backend tính khóa tài khoản và ghi nhật ký LOGIN / LOGIN_FAILED.
     const r = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }), cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!r.ok) {
+      if (r.status >= 500) {
+        return Response.json(
+          { error: 'Máy chủ đang khởi động hoặc tạm gián đoạn, vui lòng thử lại sau ít giây.' },
+          { status: 502 },
+        );
+      }
       recordFailure(ip, Date.now());
       let m = MSG;
       try { const j = await r.json(); if (r.status === 423 && j?.message) m = String(j.message); } catch {}
