@@ -29,11 +29,13 @@ public class AccountService {
     private final JdbcClient jdbc;
     private final PasswordEncoder encoder;
     private final AuditLog audit;
+    private final ApiTokenService tokens;
 
-    public AccountService(DataSource dataSource, PasswordEncoder encoder, AuditLog audit) {
+    public AccountService(DataSource dataSource, PasswordEncoder encoder, AuditLog audit, ApiTokenService tokens) {
         this.jdbc = JdbcClient.create(dataSource);
         this.encoder = encoder;
         this.audit = audit;
+        this.tokens = tokens;
     }
 
     public static String normalize(String username) {
@@ -117,11 +119,80 @@ public class AccountService {
                 .list();
     }
 
+    public Optional<Account> findByEmailOrSub(String email, String googleSub) {
+        return jdbc.sql("""
+                SELECT id, username, password_hash, full_name, role, status, locked_until
+                FROM app_user
+                WHERE google_sub = :sub OR (email IS NOT NULL AND LOWER(email) = LOWER(:email))
+                ORDER BY CASE WHEN google_sub = :sub THEN 0 ELSE 1 END
+                LIMIT 1
+                """)
+                .param("sub", googleSub)
+                .param("email", email)
+                .query((rs, i) -> new Account(rs.getLong("id"), rs.getString("username"), rs.getString("password_hash"),
+                        rs.getString("full_name"), rs.getString("role"), rs.getString("status"),
+                        rs.getObject("locked_until", OffsetDateTime.class)))
+                .optional();
+    }
+
+    /**
+     * Đăng nhập / đăng ký qua Google:
+     * - Đã tồn tại theo google_sub hoặc email: gắn google_sub nếu còn trống và trả tài khoản.
+     * - Chưa tồn tại: tạo tài khoản STAFF ở trạng thái PENDING (không bao giờ tự cấp MANAGER).
+     */
+    public Account findOrCreateGooglePending(GoogleTokenVerifier.GoogleIdentity id) {
+        Optional<Account> existing = findByEmailOrSub(id.email(), id.sub());
+        if (existing.isPresent()) {
+            jdbc.sql("""
+                    UPDATE app_user SET google_sub = COALESCE(google_sub, :sub),
+                                        email = COALESCE(email, :email)
+                    WHERE id = :id
+                    """)
+                    .param("sub", id.sub())
+                    .param("email", id.email())
+                    .param("id", existing.get().id())
+                    .update();
+            return existing.get();
+        }
+        String base = id.email().split("@")[0].replaceAll("[^a-zA-Z0-9._-]", "").toLowerCase(Locale.ROOT);
+        if (base.length() < 3) {
+            base = "gg" + base;
+        }
+        if (base.length() > 24) {
+            base = base.substring(0, 24);
+        }
+        String username = base;
+        int suffix = 1;
+        while (find(username).isPresent()) {
+            String s = String.valueOf(suffix++);
+            username = base.substring(0, Math.min(base.length(), 30 - s.length())) + s;
+        }
+        String randomSecret = java.util.UUID.randomUUID().toString() + java.util.UUID.randomUUID();
+        long userId = jdbc.sql("""
+                INSERT INTO app_user (username, password_hash, full_name, role, status, email, auth_provider, google_sub)
+                VALUES (:u, :h, :n, 'STAFF', 'PENDING', :email, 'GOOGLE', :sub)
+                RETURNING id
+                """)
+                .param("u", username)
+                .param("h", encoder.encode(randomSecret))
+                .param("n", id.fullName().length() > 100 ? id.fullName().substring(0, 100) : id.fullName())
+                .param("email", id.email())
+                .param("sub", id.sub())
+                .query(Long.class)
+                .single();
+        audit.record(username, "REGISTER_GOOGLE", "user:" + userId, null);
+        return find(username).orElseThrow();
+    }
+
     /** @return false nếu tài khoản không ở trạng thái PENDING (không duyệt hai lần). */
     public boolean decide(long id, boolean approve, String by) {
         int n = jdbc.sql("UPDATE app_user SET status = :s WHERE id = :id AND status = 'PENDING'")
                 .param("s", approve ? "ACTIVE" : "DISABLED").param("id", id).update();
         if (n == 1) {
+            if (!approve) {
+                jdbc.sql("SELECT username FROM app_user WHERE id = :id").param("id", id)
+                        .query(String.class).optional().ifPresent(tokens::revokeAllForUser);
+            }
             audit.record(by, approve ? "USER_APPROVED" : "USER_REJECTED", "user:" + id, null);
         }
         return n == 1;
@@ -134,6 +205,7 @@ public class AccountService {
         }
         jdbc.sql("UPDATE app_user SET password_hash = :h WHERE id = :id")
                 .param("h", encoder.encode(newPassword)).param("id", a.get().id()).update();
+        tokens.revokeAllForUser(a.get().username());
         audit.record(a.get().username(), "PASSWORD_CHANGED", "user:" + a.get().id(), null);
         return true;
     }

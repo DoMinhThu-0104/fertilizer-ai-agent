@@ -1,7 +1,9 @@
 package com.fertilizer.backend.auth;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -10,6 +12,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,8 +36,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.fertilizer.backend.audit.AuditLog;
 
 /**
- * Đăng ký, đăng nhập (phiên cookie), thông tin người dùng, đổi mật khẩu và duyệt tài khoản.
- * Đăng ký và đăng nhập là công khai; phần còn lại cần đăng nhập, duyệt tài khoản cần vai MANAGER (xem SecurityConfig).
+ * Đăng ký, đăng nhập (phiên cookie + Bearer token SEC-04), đăng nhập Google (AUTH-01),
+ * đăng xuất thu hồi token, thông tin người dùng, đổi mật khẩu và duyệt tài khoản.
+ * Đăng ký, đăng nhập và Google là công khai; phần còn lại cần đăng nhập, duyệt tài khoản cần vai MANAGER.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -47,17 +51,28 @@ public class AuthController {
 
     public record LoginRequest(@NotBlank @Size(max = 30) String username, @NotBlank @Size(max = 72) String password) {}
 
+    public record GoogleLoginRequest(@NotBlank @Size(max = 4096) String idToken) {}
+
     public record ChangePasswordRequest(@NotBlank @Size(max = 72) String oldPassword, @NotBlank @Size(max = 72) String newPassword) {}
 
     private final AccountService accounts;
     private final AuthenticationManager authManager;
     private final AuditLog audit;
+    private final ApiTokenService tokens;
+    private final GoogleTokenVerifier google;
     private final HttpSessionSecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
-    public AuthController(AccountService accounts, AuthenticationManager authManager, AuditLog audit) {
+    public AuthController(
+            AccountService accounts,
+            AuthenticationManager authManager,
+            AuditLog audit,
+            ApiTokenService tokens,
+            GoogleTokenVerifier google) {
         this.accounts = accounts;
         this.authManager = authManager;
         this.audit = audit;
+        this.tokens = tokens;
+        this.google = google;
     }
 
     @PostMapping("/register")
@@ -93,8 +108,60 @@ public class AuthController {
         context.setAuthentication(result);
         SecurityContextHolder.setContext(context);
         contextRepository.saveContext(context, request, response);
+        ApiTokenService.IssuedToken issued = tokens.issue(username);
         audit.record(username, "LOGIN", "user:" + username, null);
-        return describe(result);
+        return withToken(describe(result), issued);
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<Map<String, Object>> googleLogin(@Valid @RequestBody GoogleLoginRequest r) {
+        if (!google.isConfigured()) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("error", "Đăng nhập Google chưa được cấu hình trên máy chủ."));
+        }
+        Optional<GoogleTokenVerifier.GoogleIdentity> verified = google.verify(r.idToken());
+        if (verified.isEmpty()) {
+            audit.record("google", "LOGIN_GOOGLE_FAILED", "google", null);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Xác thực Google không hợp lệ hoặc đã hết hạn."));
+        }
+        AccountService.Account account = accounts.findOrCreateGooglePending(verified.get());
+        if ("PENDING".equals(account.status())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                    "status", "PENDING",
+                    "error", "Tài khoản Google đã được ghi nhận. Chờ quản lý duyệt trước khi đăng nhập."));
+        }
+        if (!"ACTIVE".equals(account.status())) {
+            audit.record(account.username(), "LOGIN_GOOGLE_BLOCKED", "user:" + account.id(), null);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                    "status", account.status(),
+                    "error", "Tài khoản đã bị vô hiệu hóa."));
+        }
+        if (account.lockedUntil() != null && account.lockedUntil().isAfter(OffsetDateTime.now())) {
+            return ResponseEntity.status(HttpStatus.LOCKED).body(Map.of(
+                    "error", "Tài khoản tạm khóa. Vui lòng thử lại sau " + AccountService.LOCK_MINUTES + " phút."));
+        }
+        accounts.recordSuccess(account.username());
+        List<String> roles = "MANAGER".equals(account.role()) ? List.of("MANAGER", "STAFF") : List.of("STAFF");
+        ApiTokenService.IssuedToken issued = tokens.issue(account.username());
+        audit.record(account.username(), "LOGIN_GOOGLE", "user:" + account.id(), null);
+        return ResponseEntity.ok(withToken(Map.of("username", account.username(), "roles", roles), issued));
+    }
+
+    @PostMapping("/logout")
+    public Map<String, Object> logout(HttpServletRequest request, Authentication authentication) {
+        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if (header != null && header.startsWith("Bearer ")) {
+            tokens.revoke(header.substring("Bearer ".length()).trim());
+        }
+        var session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        if (authentication != null) {
+            audit.record(authentication.getName(), "LOGOUT", "user:" + authentication.getName(), null);
+        }
+        return Map.of("ok", true);
     }
 
     @GetMapping("/me")
@@ -139,5 +206,13 @@ public class AuthController {
         List<String> roles = a.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .map(s -> s.startsWith("ROLE_") ? s.substring(5) : s).sorted().toList();
         return Map.of("username", a.getName(), "roles", roles);
+    }
+
+    private static Map<String, Object> withToken(Map<String, Object> userInfo, ApiTokenService.IssuedToken issued) {
+        return Map.of(
+                "username", userInfo.get("username"),
+                "roles", userInfo.get("roles"),
+                "token", issued.token(),
+                "expiresAt", issued.expiresAt().toString());
     }
 }
