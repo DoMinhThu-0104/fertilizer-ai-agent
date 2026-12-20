@@ -30,3 +30,7 @@ replay_pid*
 
 # Ánh xạ nhánh→issue do scripts/create-issues.sh tạo
 scripts/.issue-map
+
+
+# Vercel local project metadata
+.vercel/
