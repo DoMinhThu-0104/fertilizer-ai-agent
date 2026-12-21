@@ -78,7 +78,7 @@ export default function Portal() {
       </section>
 
       {view && (
-        <div role="status" className="sticky top-0 z-10 mb-4 flex items-center gap-2 rounded-xl border border-info/40 bg-info/15 px-3.5 py-2.5 text-sm backdrop-blur">
+        <div role="status" className="sticky top-16 z-20 mb-4 lg:top-20 flex items-center gap-2 rounded-xl border border-info/40 bg-info/15 px-3.5 py-2.5 text-sm backdrop-blur">
           <Eye size={16} className="shrink-0 text-info" />
           <span>Đang xem thử với tư cách khách: <b>{view.customer.name}</b>. Chế độ xem của nhân viên, chỉ đọc.</span>
         </div>

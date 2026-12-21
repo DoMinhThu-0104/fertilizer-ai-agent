@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, RotateCcw, Send } from 'lucide-react';
 import { Badge, ConfirmModal, EmptyState, Skeleton, Title } from '@/components/ui';
 import { useLive, Source } from '@/components/live';
@@ -23,9 +23,16 @@ const SLA = 15;
 const mins = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
 const timeStr = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
+/** Trên màn hình hẹp, khung chi tiết nằm dưới danh sách: cuộn tới đó sau khi chọn. */
+function revealOnSmallScreen(el: HTMLElement | null) {
+  if (!el || !window.matchMedia('(max-width: 1023px)').matches) return;
+  requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+
 export default function HandoffPage() {
   const { data, live, loading, reload } = useLive<Item[]>('handoffs', 15000);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailRef = useRef<HTMLElement>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [msgLoading, setMsgLoading] = useState(false);
   const [replyText, setReplyText] = useState('');
@@ -154,7 +161,7 @@ export default function HandoffPage() {
                 <button
                   key={h.id}
                   type="button"
-                  onClick={() => { setSelectedId(h.id); setFeedback(null); }}
+                  onClick={() => { setSelectedId(h.id); setFeedback(null); revealOnSmallScreen(detailRef.current); }}
                   className={`card block w-full p-3.5 text-left transition-colors ${
                     active ? 'border-primary ring-1 ring-primary/40' : late ? 'border-danger/60' : 'hover:bg-surface-elevated'
                   }`}
@@ -176,7 +183,7 @@ export default function HandoffPage() {
 
           {/* Cột phải: Lịch sử & ô trả lời */}
           {selected && (
-            <section className="card flex h-[540px] flex-col overflow-hidden lg:col-span-8">
+            <section ref={detailRef} className="card flex h-[75dvh] scroll-mt-20 flex-col overflow-hidden lg:col-span-8 lg:h-[540px]">
               <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                 <div>
                   <div className="text-sm font-bold">Khách …{selected.senderId.slice(-4)} <span className="font-normal text-muted-fg">(#{selected.id})</span></div>
