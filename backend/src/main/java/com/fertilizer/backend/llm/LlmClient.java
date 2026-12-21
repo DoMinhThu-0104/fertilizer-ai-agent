@@ -30,6 +30,9 @@ public class LlmClient {
 
     public record Reply(String text, String model) {}
 
+    /** Một lượt cũ trong hội thoại: role là "user" (khách) hoặc "assistant" (bot hoặc nhân viên). */
+    public record Turn(String role, String content) {}
+
     private record Completion(Map<String, Object> message, String model) {}
 
     private static final Logger log = LoggerFactory.getLogger(LlmClient.class);
@@ -101,8 +104,15 @@ public class LlmClient {
         return chat(systemPrompt, userMessage, List.of());
     }
 
-    /** Hỏi LLM; nếu LLM yêu cầu gọi công cụ thì chạy và lặp, tối đa maxSteps lượt gọi LLM. */
     public Reply chat(String systemPrompt, String userMessage, List<LlmTool> tools) {
+        return chat(systemPrompt, List.of(), userMessage, tools);
+    }
+
+    /**
+     * Hỏi LLM kèm các lượt cũ của hội thoại (để hiểu câu trả lời ngắn như "sầu riêng" sau câu hỏi lại).
+     * Nếu LLM yêu cầu gọi công cụ thì chạy và lặp, tối đa maxSteps lượt gọi LLM.
+     */
+    public Reply chat(String systemPrompt, List<Turn> history, String userMessage, List<LlmTool> tools) {
         if (!configured) {
             throw new LlmException("Chưa cấu hình LLM_BASE_URL hoặc LLM_API_KEY");
         }
@@ -124,6 +134,12 @@ public class LlmClient {
         List<Map<String, Object>> messages = new ArrayList<>();
         if (systemPrompt != null && !systemPrompt.isBlank()) {
             messages.add(message("system", systemPrompt));
+        }
+        for (Turn turn : history == null ? List.<Turn>of() : history) {
+            if (turn != null && turn.content() != null && !turn.content().isBlank()
+                    && ("user".equals(turn.role()) || "assistant".equals(turn.role()))) {
+                messages.add(message(turn.role(), turn.content()));
+            }
         }
         messages.add(message("user", userMessage));
 

@@ -64,6 +64,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/knowledge", "/api/knowledge/*/update", "/api/knowledge/*/delete", "/api/bot-settings").hasRole("MANAGER")
                 .requestMatchers("/api/customers/*/link-code").hasAnyRole("STAFF", "MANAGER")
                 .requestMatchers(HttpMethod.POST, "/api/handoffs/*/reply").hasAnyRole("STAFF", "MANAGER")
+                .requestMatchers(HttpMethod.POST, "/api/conversations/*/takeover", "/api/conversations/*/retry")
+                    .hasAnyRole("STAFF", "MANAGER")
                 .anyRequest().authenticated())
             .addFilterBefore(new BearerTokenFilter(tokenService), BasicAuthenticationFilter.class)
             .formLogin(f -> f.loginProcessingUrl("/api/login")

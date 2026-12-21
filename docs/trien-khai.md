@@ -36,6 +36,8 @@ Chạy cục bộ không cần đặt `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRE
 | `FB_APP_SECRET` | Khóa bí mật ứng dụng Meta (xác thực chữ ký webhook) |
 | `FB_VERIFY_TOKEN` | Mã xác minh webhook do bạn tự đặt |
 | `FB_PAGE_ACCESS_TOKEN` | Mã truy cập Fanpage để gửi tin Messenger |
+| `REPLY_WORKER_ENABLED` | `true` (mặc định). Đặt `false` thì backend vẫn nhận và lưu tin nhưng bot **không trả lời** |
+| `REPLY_IDLE_POLL_MS` | `600000` trên gói miễn phí: lúc rảnh chỉ quét hàng đợi mỗi 10 phút để Neon được ngủ; webhook có tin mới thì worker thức dậy ngay và quét mỗi giây trong 2 phút |
 
 > **Lưu ý gói Free của Render:** dịch vụ tắt sau 15 phút không có yêu cầu, nên **lần gọi đầu sau khi ngủ sẽ chậm** (có thể vài chục giây). Webhook Messenger lần đầu có thể bị trễ. Cách giảm: ping định kỳ vào `/api/health` (việc DEP-03).
 
@@ -56,9 +58,19 @@ Không đặt `COOKIE_INSECURE` khi triển khai thật (cookie đăng nhập ph
 1. Neon: tạo cơ sở dữ liệu, ghi lại thông tin kết nối.
 2. Render: tạo Web Service Docker, đặt các biến ở mục 2, chờ build xong, mở `<địa-chỉ-backend>/api/health` phải thấy trạng thái UP.
 3. Vercel: đặt `BACKEND_URL` và `AUTH_SECRET`, triển khai, thử đăng nhập.
-4. Meta: đổi Callback URL webhook sang địa chỉ backend (việc DEP-04, bạn tự làm).
+4. Meta (bạn tự làm trên developers.facebook.com, mục Messenger → Webhooks):
+   - Callback URL: `<địa-chỉ-backend>/webhooks/facebook`; Verify token: đúng giá trị `FB_VERIFY_TOKEN` đã đặt ở Render.
+   - Đăng ký trường `messages` cho Fanpage.
+   - Nhắn thử Fanpage bằng tài khoản có vai trò trong ứng dụng; xem trang **Hội thoại** trên web để thấy tin và trạng thái trả lời.
+5. Chạy `node scripts/smoke-test.mjs <địa-chỉ-backend> <địa-chỉ-web>` để kiểm tra nhanh.
+
+### Luồng trả lời Messenger khi deploy
+
+Webhook chỉ kiểm tra chữ ký, lưu tin (PENDING) rồi trả 200. Ngay sau đó worker được đánh thức, soạn câu trả lời (kèm tối đa 10 tin gần nhất trong 6 giờ để hiểu ngữ cảnh), báo "đang soạn" cho khách rồi gửi qua Send API. Trong một hội thoại, các tin được trả lời lần lượt theo thứ tự.
+Nếu Render đang ngủ, lần nhắn đầu có thể chậm khoảng một phút; Meta sẽ gửi lại webhook nếu lần đầu hết thời gian chờ, tin không bị trùng nhờ loại trùng theo mã tin.
+Tin bot trả lời lỗi (ví dụ khóa LLM hết hạn) hiện nhãn đỏ ở trang Hội thoại; sau khi sửa cấu hình, bấm **Bot trả lời lại** (chỉ với tin trong 20 giờ gần đây).
 
 ## 5. Trạng thái kiểm tra
 
-- Ảnh Docker của backend **chưa build thử** (máy phát triển không cài Docker); sẽ biết kết quả khi Render build lần đầu.
+- Backend đã chạy trên Render (khu vực Singapore) bằng ảnh Docker này.
 - Cấu hình kết nối Postgres đã giữ mặc định cũ cho chạy cục bộ và CI.
