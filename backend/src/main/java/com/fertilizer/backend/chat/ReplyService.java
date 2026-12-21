@@ -1,11 +1,14 @@
 package com.fertilizer.backend.chat;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.fertilizer.backend.llm.AgentService;
 import com.fertilizer.backend.llm.LlmClient;
+import com.fertilizer.backend.llm.SafetyGuard;
 import com.fertilizer.backend.settings.BotSettingsService;
 
 /**
@@ -22,6 +25,14 @@ public class ReplyService {
 
     static final String HANDOFF_MESSAGE =
             "Mình đã chuyển cuộc trò chuyện cho nhân viên. Nhân viên sẽ liên hệ hỗ trợ bạn sớm nhất có thể.";
+
+    static final String ATTACHMENT_REPLY =
+            "Mình hiện chỉ đọc được tin nhắn chữ. Bạn mô tả giúp mình bằng chữ nhé, "
+                    + "hoặc nhắn \"gặp nhân viên\" để nhân viên xem ảnh hoặc tệp bạn gửi.";
+
+    /** Số tin cũ (và độ cũ tối đa) đưa kèm cho AI để hiểu ngữ cảnh. */
+    static final int HISTORY_LIMIT = 10;
+    static final int HISTORY_HOURS = 6;
 
     private final AgentService agent;
     private final MessengerSender sender;
@@ -61,9 +72,15 @@ public class ReplyService {
                 return;
             }
 
+            if (event.isAttachmentOnly()) {
+                send(event, ATTACHMENT_REPLY);
+                return;
+            }
+
+            sender.senderAction(event.senderId(), "typing_on");
             String answer;
             try {
-                LlmClient.Reply result = agent.reply(event.text());
+                LlmClient.Reply result = agent.reply(history(event), event.text());
                 answer = result == null ? null : result.text();
             } catch (RuntimeException e) {
                 log.warn("AI trả lời lỗi: {}", e.getClass().getSimpleName());
@@ -81,6 +98,19 @@ public class ReplyService {
             send(event, answer);
         } finally {
             ConversationContext.close();
+        }
+    }
+
+    /** Tin cũ của hội thoại; bỏ tin khách từng bị chặn vì chèn chỉ dẫn để không đưa lại vào mô hình. */
+    private List<LlmClient.Turn> history(MessengerEvent event) {
+        try {
+            return store.recentTurns(event.pageId(), event.senderId(), event.mid(), HISTORY_LIMIT, HISTORY_HOURS)
+                    .stream()
+                    .filter(t -> !"user".equals(t.role()) || SafetyGuard.inputRefusal(t.content()).isEmpty())
+                    .toList();
+        } catch (RuntimeException e) {
+            log.warn("Không đọc được lịch sử hội thoại: {}", e.getClass().getSimpleName());
+            return List.of();
         }
     }
 

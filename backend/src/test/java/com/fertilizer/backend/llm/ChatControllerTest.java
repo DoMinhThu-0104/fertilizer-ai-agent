@@ -36,7 +36,7 @@ class ChatControllerTest {
     @Test
     @WithMockUser
     void returnsReplyFromLlm() throws Exception {
-        when(llm.chat(anyString(), anyString(), anyList())).thenReturn(new LlmClient.Reply("Chào bạn", "test-model"));
+        when(llm.chat(anyString(), anyList(), anyString(), anyList())).thenReturn(new LlmClient.Reply("Chào bạn", "test-model"));
 
         mvc.perform(post("/api/chat").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"Xin chào\"}"))
@@ -56,7 +56,7 @@ class ChatControllerTest {
     @Test
     @WithMockUser
     void llmFailureReturns503() throws Exception {
-        when(llm.chat(anyString(), anyString(), anyList())).thenThrow(new LlmException("hết model"));
+        when(llm.chat(anyString(), anyList(), anyString(), anyList())).thenThrow(new LlmException("hết model"));
 
         mvc.perform(post("/api/chat").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"Xin chào\"}"))

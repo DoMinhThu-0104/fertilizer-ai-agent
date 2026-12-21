@@ -66,4 +66,24 @@ class MessageStoreTest {
 
         assertEquals(2, count("SELECT count(*) FROM conversation WHERE page_id = :a AND :b IS NOT NULL", page, sender1));
     }
+
+    @Test
+    void recentTurnsReturnEarlierMessagesOldestFirstWithoutTheCurrentOne() {
+        String page = "P-" + UUID.randomUUID();
+        String sender = "U-" + UUID.randomUUID();
+        store.saveIncoming(new MessengerEvent(page, sender, "mid." + UUID.randomUUID(), "Tư vấn phân bón", Instant.now()));
+        store.saveOutgoing(page, sender, "mid." + UUID.randomUUID(), "Bạn trồng cây gì?");
+        store.saveOutgoing(page, sender, "staff-err-" + UUID.randomUUID(), MessageStore.FAILED_PREFIX + " chưa gửi");
+        String current = "mid." + UUID.randomUUID();
+        store.saveIncoming(new MessengerEvent(page, sender, current, "Sầu riêng", Instant.now()));
+        store.saveIncoming(new MessengerEvent(page, sender, "mid." + UUID.randomUUID(), "Tin đến sau", Instant.now()));
+        store.saveOutgoing(page, sender, "mid." + UUID.randomUUID(), "Câu trả lời gửi sau khi tin hiện tại đến");
+
+        var turns = store.recentTurns(page, sender, current, 10, 6);
+
+        assertEquals(java.util.List.of(
+                new com.fertilizer.backend.llm.LlmClient.Turn("user", "Tư vấn phân bón"),
+                new com.fertilizer.backend.llm.LlmClient.Turn("assistant", "Bạn trồng cây gì?"),
+                new com.fertilizer.backend.llm.LlmClient.Turn("assistant", "Câu trả lời gửi sau khi tin hiện tại đến")), turns);
+    }
 }

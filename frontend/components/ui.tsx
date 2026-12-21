@@ -28,7 +28,7 @@ export function Pain({ children, basis, evidence }: { children: React.ReactNode;
 export function MockBanner() {
   return (
     <div role="note" className="mb-4 rounded-xl border border-info/35 bg-info/10 px-3.5 py-2 text-xs leading-relaxed">
-      <b>Dữ liệu thật:</b> Tổng quan, Sản phẩm, Khách hàng, Đơn hàng, Chuyển người (gửi trả lời Messenger), Chờ duyệt, Nhật ký, Tài khoản, Tri thức và Giới hạn bot (khi có BACKEND_URL).{' '}
+      <b>Dữ liệu thật:</b> Tổng quan, Hội thoại Messenger, Sản phẩm, Khách hàng, Đơn hàng, Chuyển người (gửi trả lời Messenger), Chờ duyệt, Nhật ký, Tài khoản, Tri thức và Giới hạn bot (khi có BACKEND_URL).{' '}
       <b>Còn là dữ liệu mẫu:</b> Marketing và Cổng khách; số liệu ở hai trang này không phải kết quả đo.
     </div>
   );

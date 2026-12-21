@@ -1,6 +1,8 @@
 package com.fertilizer.backend.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -69,7 +71,7 @@ class BotEnabledSwitchTest {
 
         replyService.reply(e);
 
-        verify(agent, never()).reply(anyString());
+        verify(agent, never()).reply(anyList(), anyString());
         verify(sender, never()).send(anyString(), anyString());
         String[] c = conversation(e);
         assertEquals("NGUOI", c[0]);
@@ -84,12 +86,12 @@ class BotEnabledSwitchTest {
     void enabledBotStillRepliesAsBefore() throws Exception {
         setBot(true);
         MessengerEvent e = incoming("Giá phân DAP bao nhiêu?");
-        when(agent.reply("Giá phân DAP bao nhiêu?")).thenReturn(new LlmClient.Reply("Bạn cho mình xin số lượng nhé.", "test"));
+        when(agent.reply(anyList(), eq("Giá phân DAP bao nhiêu?"))).thenReturn(new LlmClient.Reply("Bạn cho mình xin số lượng nhé.", "test"));
         when(sender.send(e.senderId(), "Bạn cho mình xin số lượng nhé.")).thenReturn("mid.out.1");
 
         replyService.reply(e);
 
-        verify(agent).reply("Giá phân DAP bao nhiêu?");
+        verify(agent).reply(anyList(), eq("Giá phân DAP bao nhiêu?"));
         verify(sender).send(e.senderId(), "Bạn cho mình xin số lượng nhé.");
         assertEquals("AI", conversation(e)[0]);
     }
