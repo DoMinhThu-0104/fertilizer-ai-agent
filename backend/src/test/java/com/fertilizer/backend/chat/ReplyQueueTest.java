@@ -102,4 +102,20 @@ class ReplyQueueTest {
 
         assertEquals("FAILED", status(mid));
     }
+
+    @Test
+    void laterMessageOfTheSameConversationWaitsForTheEarlierOne() {
+        String page = "P-" + UUID.randomUUID();
+        String sender = "U-" + UUID.randomUUID();
+        String first = "mid." + UUID.randomUUID();
+        String second = "mid." + UUID.randomUUID();
+        store.saveIncoming(new MessengerEvent(page, sender, first, "Tin 1", Instant.now()));
+        store.saveIncoming(new MessengerEvent(page, sender, second, "Tin 2", Instant.now()));
+
+        ReplyQueue.ReplyJob job = claimMine(first);
+        assertNotNull(job);
+        assertNull(claimMine(second)); // tin 1 đang xử lý
+        queue.markDone(job.id());
+        assertNotNull(claimMine(second));
+    }
 }

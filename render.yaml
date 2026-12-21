@@ -66,6 +66,14 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
 
+      # ── Hàng đợi trả lời Messenger ──
+      # Worker bật để bot trả lời khách. Lúc rảnh chỉ quét DB mỗi 10 phút (webhook đánh thức ngay
+      # khi có tin mới), nhờ vậy Neon gói miễn phí vẫn được tự ngủ.
+      - key: REPLY_WORKER_ENABLED
+        value: "true"
+      - key: REPLY_IDLE_POLL_MS
+        value: "600000"
+
       # ── Canary bảo mật cho bộ kiểm duyệt đầu ra AI ──
       - key: AGENT_CANARY
         generateValue: true

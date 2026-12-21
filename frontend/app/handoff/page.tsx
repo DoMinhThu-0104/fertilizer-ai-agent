@@ -15,6 +15,7 @@ const REASON: Record<string, string> = {
   HOAN_TIEN: 'Hoàn tiền',
   KHIEU_NAI: 'Khiếu nại',
   BOT_TAT: 'Bot đang tắt',
+  NV_TIEP_NHAN: 'Nhân viên tiếp nhận',
   KHAC: 'Khác',
 };
 
@@ -23,7 +24,7 @@ const mins = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso)
 const timeStr = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
 export default function HandoffPage() {
-  const { data, live, loading, reload } = useLive<Item[]>('handoffs');
+  const { data, live, loading, reload } = useLive<Item[]>('handoffs', 15000);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [msgLoading, setMsgLoading] = useState(false);
@@ -39,8 +40,8 @@ export default function HandoffPage() {
     if (selected && selected.id !== selectedId) setSelectedId(selected.id);
   }, [selected, selectedId]);
 
-  const loadMessages = useCallback(async (id: number) => {
-    setMsgLoading(true);
+  const loadMessages = useCallback(async (id: number, silent = false) => {
+    if (!silent) setMsgLoading(true);
     try {
       const r = await fetch(`/api/backend/conversations/${id}/messages`, { cache: 'no-store' });
       if (r.ok) {
@@ -55,9 +56,10 @@ export default function HandoffPage() {
   useEffect(() => {
     if (live && selected) {
       loadMessages(selected.id);
-    } else {
-      setMessages([]);
+      const t = setInterval(() => { if (document.visibilityState === 'visible') loadMessages(selected.id, true); }, 10000);
+      return () => clearInterval(t);
     }
+    setMessages([]);
   }, [live, selected?.id, loadMessages]);
 
   async function sendReply(e: React.FormEvent) {
