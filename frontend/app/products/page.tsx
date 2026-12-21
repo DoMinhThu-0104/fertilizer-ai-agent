@@ -40,7 +40,7 @@ export default function Page() {
         </div>
       </form>)}
     {live && data && (
-      <div className="card overflow-x-auto"><table className="w-full text-sm"><thead className="bg-muted text-left text-muted-fg"><tr>{['Tên', 'Đơn vị', 'Đơn giá', 'Tồn kho', ''].map(h => <th key={h} className="whitespace-nowrap px-3 py-2">{h}</th>)}</tr></thead>
+      <div className="card overflow-x-auto"><table className="w-full whitespace-nowrap text-sm"><thead className="bg-muted text-left text-muted-fg"><tr>{['Tên', 'Đơn vị', 'Đơn giá', 'Tồn kho', ''].map(h => <th key={h} className="whitespace-nowrap px-3 py-2">{h}</th>)}</tr></thead>
         <tbody>{data.length === 0 && <tr><td className="p-3" colSpan={5}>Chưa có sản phẩm.</td></tr>}
           {data.map(p => (<tr key={p.id} className="border-t"><td className="px-3 py-2 font-medium">{p.name}</td><td className="px-3 py-2">{p.unit}</td><td className="px-3 py-2 whitespace-nowrap">{vnd(p.priceVnd)}</td>
             <td className={`px-3 py-2 ${p.stockQty === 0 ? 'text-danger' : ''}`}>{p.stockQty}</td>

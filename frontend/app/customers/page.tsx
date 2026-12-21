@@ -52,7 +52,7 @@ export default function Page() {
         <button type="button" onClick={() => setEdit(null)} className="rounded-lg border px-4 py-2 text-sm">Hủy</button>
       </form>)}
     {live && data && (
-      <div className="card overflow-x-auto"><table className="w-full text-sm"><thead className="bg-muted text-left text-muted-fg"><tr>{['Mã', 'Tên', 'Liên kết', 'Công nợ', 'Đơn', ''].map(h => <th key={h} className="whitespace-nowrap px-3 py-2">{h}</th>)}</tr></thead>
+      <div className="card overflow-x-auto"><table className="w-full whitespace-nowrap text-sm"><thead className="bg-muted text-left text-muted-fg"><tr>{['Mã', 'Tên', 'Liên kết', 'Công nợ', 'Đơn', ''].map(h => <th key={h} className="whitespace-nowrap px-3 py-2">{h}</th>)}</tr></thead>
         <tbody>{data.length === 0 && <tr><td className="p-3" colSpan={6}>Chưa có khách hàng.</td></tr>}
           {data.map(c => (<tr key={c.id} className="border-t"><td className="px-3 py-2">{c.id}</td><td className="px-3 py-2 font-medium">{c.displayName}</td>
             <td className="px-3 py-2">{c.linked ? <Badge c="green">Đã liên kết</Badge> : <Badge c="amber">Chưa liên kết</Badge>}</td>
