@@ -11,6 +11,7 @@ type Conv = {
   lastMessageAt: string; lastDirection: 'IN' | 'OUT' | null; lastBody: string | null;
   customerName: string | null; failedReplies: number; pendingReplies: number;
 };
+type Need = { crop: string | null; location: string | null; quantity: string | null; product: string | null; note: string | null };
 type Msg = { direction: 'IN' | 'OUT' | string; body: string; sentAt: string; replyStatus: string | null };
 type Filter = 'all' | 'AI' | 'NGUOI' | 'loi';
 
@@ -45,6 +46,7 @@ export default function InboxPage() {
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [need, setNeed] = useState<Need | null>(null);
   const [msgLoading, setMsgLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -67,13 +69,15 @@ export default function InboxPage() {
         const j = (await r.json()) as Msg[];
         setMessages(Array.isArray(j) ? j : []);
       }
+      const n = await fetch(`/api/backend/conversations/${id}/need`, { cache: 'no-store' });
+      setNeed(n.ok ? ((await n.json()) as Need) : null);
     } finally {
       setMsgLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!selectedId) { setMessages([]); return; }
+    if (!selectedId) { setMessages([]); setNeed(null); return; }
     loadMessages(selectedId);
     const t = setInterval(() => { if (document.visibilityState === 'visible') loadMessages(selectedId, true); }, 8000);
     return () => clearInterval(t);
@@ -209,6 +213,16 @@ export default function InboxPage() {
                     )}
                   </div>
                 </div>
+                {need && (need.crop || need.location || need.quantity || need.product || need.note) && (
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 border-b bg-primary/5 px-4 py-2 text-xs">
+                    <span className="font-semibold">Nhu cầu bot ghi lại:</span>
+                    {need.crop && <span>Cây: {need.crop}</span>}
+                    {need.location && <span>Nơi giao: {need.location}</span>}
+                    {need.quantity && <span>Số lượng: {need.quantity}</span>}
+                    {need.product && <span>Quan tâm: {need.product}</span>}
+                    {need.note && <span>Ghi chú: {need.note}</span>}
+                  </div>
+                )}
                 <div className="flex-1 space-y-2.5 overflow-y-auto bg-bg/50 p-4">
                   {msgLoading ? (
                     <div className="space-y-2"><Skeleton className="h-10 w-2/3" /><Skeleton className="ml-auto h-10 w-1/2" /></div>
