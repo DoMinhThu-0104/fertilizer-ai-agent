@@ -136,7 +136,13 @@ body {
   background: var(--danger);
 }
 
+/* Ô trong lưới mặc định min-width:auto nên một dòng chữ dài (truncate) kéo giãn cả trang trên điện thoại. */
+.grid > * {
+  min-width: 0;
+}
+
 .badge {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
