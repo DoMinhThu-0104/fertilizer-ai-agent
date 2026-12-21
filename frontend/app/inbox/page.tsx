@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bot, Hand, RefreshCw, RotateCcw, Search, UserRound } from 'lucide-react';
 import { Badge, ConfirmModal, EmptyState, Skeleton, Title } from '@/components/ui';
@@ -39,12 +39,19 @@ const ago = (iso: string) => {
 };
 const timeStr = (iso: string) => new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
 
+/** Trên màn hình hẹp, khung chi tiết nằm dưới danh sách: cuộn tới đó sau khi chọn. */
+function revealOnSmallScreen(el: HTMLElement | null) {
+  if (!el || !window.matchMedia('(max-width: 1023px)').matches) return;
+  requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+
 /** Hộp thư mọi hội thoại Messenger: xem bot đang trả lời gì, tiếp nhận khi cần, cho bot thử lại tin lỗi. */
 export default function InboxPage() {
   const { data, live, loading, reload } = useLive<Conv[]>('conversations?limit=100', 10000);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailRef = useRef<HTMLElement>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [need, setNeed] = useState<Need | null>(null);
   const [msgLoading, setMsgLoading] = useState(false);
@@ -172,7 +179,7 @@ export default function InboxPage() {
             ) : (
               <div className="max-h-[620px] space-y-2 overflow-y-auto pr-1">
                 {items.map(c => (
-                  <button key={c.id} type="button" onClick={() => { setSelectedId(c.id); setFeedback(null); }}
+                  <button key={c.id} type="button" onClick={() => { setSelectedId(c.id); setFeedback(null); revealOnSmallScreen(detailRef.current); }}
                     className={`card block w-full p-3 text-left transition-colors ${selectedId === c.id ? 'border-primary ring-1 ring-primary/40' : 'hover:bg-surface-elevated'}`}>
                     <div className="flex items-center gap-2">
                       {c.status === 'AI' ? <Bot size={15} className="text-primary" /> : <UserRound size={15} className="text-info" />}
@@ -193,7 +200,7 @@ export default function InboxPage() {
             )}
           </div>
 
-          <section className="card flex h-[660px] flex-col overflow-hidden lg:col-span-7">
+          <section ref={detailRef} className="card flex h-[75dvh] scroll-mt-20 flex-col overflow-hidden lg:col-span-7 lg:h-[660px]">
             {!selected ? (
               <div className="grid flex-1 place-items-center p-6 text-center text-sm text-muted-fg">Chọn một hội thoại bên trái để xem tin nhắn.</div>
             ) : (
