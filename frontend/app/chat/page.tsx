@@ -18,9 +18,11 @@ export default function Chat() {
     const m = t.trim();
     if (!m || busy) return;
     setText(''); setBusy(true);
+    const history = msgs.slice(1).filter(x => x.who !== 'he-thong').slice(-10)
+      .map(x => ({ role: x.who === 'khach' ? 'user' : 'assistant', content: x.text }));
     setMsgs(x => [...x, { who: 'khach', text: m }]);
     try {
-      const r = await fetch('/api/backend/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: m }) });
+      const r = await fetch('/api/backend/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: m, history }) });
       if (r.ok) { const d = await r.json(); setMsgs(x => [...x, { who: 'bot', text: d.reply, model: d.model }]); }
       else if (r.status === 503 || r.status === 502) setMsgs(x => [...x, { who: 'he-thong', text: 'Chưa nối được backend hoặc mô hình đang tắt. Hãy chạy backend và đặt BACKEND_URL (xem docs/E2E-MESSENGER.md).' }]);
       else setMsgs(x => [...x, { who: 'he-thong', text: `Backend trả lỗi ${r.status}.` }]);

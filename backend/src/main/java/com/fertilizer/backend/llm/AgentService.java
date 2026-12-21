@@ -43,13 +43,21 @@ public class AgentService {
     }
 
     public LlmClient.Reply reply(String userMessage) {
+        return reply(List.of(), userMessage);
+    }
+
+    /**
+     * Trả lời kèm lịch sử hội thoại. Lịch sử chỉ là dữ liệu do hệ thống lưu (tin khách và tin đã gửi),
+     * công cụ vẫn tự lấy danh tính khách từ ConversationContext nên lịch sử không mở thêm quyền nào.
+     */
+    public LlmClient.Reply reply(List<LlmClient.Turn> history, String userMessage) {
         String actor = ConversationContext.current().map(c -> c.pageId() + ":" + c.senderId()).orElse("api");
         var refusal = SafetyGuard.inputRefusal(userMessage);
         if (refusal.isPresent()) {
             audit.record(actor, "INJECTION_BLOCKED", null, null);
             return new LlmClient.Reply(refusal.get(), "guard");
         }
-        LlmClient.Reply reply = llm.chat(systemPrompt, userMessage, tools);
+        LlmClient.Reply reply = llm.chat(systemPrompt, history, userMessage, tools);
         SafetyGuard.Output out = SafetyGuard.filterOutput(reply == null ? null : reply.text(), canary);
         if (out.blocked()) {
             audit.record(actor, "OUTPUT_BLOCKED", null, out.reason());

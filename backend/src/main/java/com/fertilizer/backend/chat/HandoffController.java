@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** API cho nhân viên: hàng chờ, lịch sử hội thoại, trả lời khách qua Messenger (CHAT-01), trả về AI. */
@@ -33,6 +34,22 @@ public class HandoffController {
     @GetMapping("/handoffs")
     public List<HandoffService.HandoffItem> waiting() {
         return handoff.waiting();
+    }
+
+    @GetMapping("/conversations")
+    public List<HandoffService.ConversationItem> conversations(@RequestParam(defaultValue = "50") int limit) {
+        return handoff.conversations(limit);
+    }
+
+    @PostMapping("/conversations/{id}/takeover")
+    public ResponseEntity<Void> takeOver(@PathVariable long id, Authentication authentication) {
+        return handoff.takeOver(id, authentication.getName())
+                ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.CONFLICT).build();
+    }
+
+    @PostMapping("/conversations/{id}/retry")
+    public Map<String, Object> retry(@PathVariable long id, Authentication authentication) {
+        return Map.of("requeued", handoff.retryFailed(id, authentication.getName()));
     }
 
     @GetMapping("/conversations/{id}/messages")

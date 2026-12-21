@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 /**
  * Hàng đợi trả lời nằm trong bảng message (tin IN có reply_status).
  * Lấy việc bằng một câu UPDATE nguyên tử + FOR UPDATE SKIP LOCKED nên nhiều tiến trình
- * cùng chạy cũng không lấy trùng một tin.
+ * cùng chạy cũng không lấy trùng một tin. Trong một hội thoại, các tin được trả lời lần lượt.
  */
 @Service
 public class ReplyQueue {
@@ -40,11 +40,19 @@ public class ReplyQueue {
                 FROM conversation c
                 WHERE c.id = m.conversation_id
                   AND m.id IN (
-                      SELECT id FROM message
-                      WHERE direction = 'IN'
-                        AND reply_status IN ('PENDING', 'PROCESSING')
-                        AND reply_next_at <= now()
-                      ORDER BY id
+                      SELECT q.id FROM message q
+                      WHERE q.direction = 'IN'
+                        AND q.reply_status IN ('PENDING', 'PROCESSING')
+                        AND q.reply_next_at <= now()
+                        -- Mỗi hội thoại chỉ xử lý tin cũ nhất còn mở: trả lời đúng thứ tự,
+                        -- và tin sau thấy được câu bot vừa trả lời tin trước.
+                        AND NOT EXISTS (
+                            SELECT 1 FROM message e
+                            WHERE e.conversation_id = q.conversation_id
+                              AND e.direction = 'IN'
+                              AND e.reply_status IN ('PENDING', 'PROCESSING')
+                              AND e.id < q.id)
+                      ORDER BY q.id
                       LIMIT :limit
                       FOR UPDATE SKIP LOCKED)
                 RETURNING m.id, m.reply_attempts, m.external_id, m.body, m.sent_at, c.page_id, c.sender_id
