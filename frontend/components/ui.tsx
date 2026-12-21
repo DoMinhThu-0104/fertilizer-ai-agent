@@ -81,6 +81,7 @@ export function ConfirmModal({
   busy = false,
   onConfirm,
   onCancel,
+  children,
 }: {
   open: boolean;
   title: string;
@@ -91,6 +92,7 @@ export function ConfirmModal({
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  children?: React.ReactNode;
 }) {
   if (!open) return null;
   return (
@@ -100,6 +102,7 @@ export function ConfirmModal({
           <h2 className="text-base font-bold">{title}</h2>
           <p className="mt-1.5 text-sm text-muted-fg">{message}</p>
         </div>
+        {children}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn" disabled={busy} onClick={onCancel}>{cancelLabel}</button>
           <button type="button" className={clsx('btn', danger ? 'btn-danger' : 'btn-primary')} disabled={busy} onClick={onConfirm}>
@@ -109,4 +112,27 @@ export function ConfirmModal({
       </div>
     </div>
   );
+}
+
+/** Giống HandoffService.BACK_TO_AI_NOTICE ở backend: câu nhắn khách khi trả hội thoại về bot. */
+export const BACK_TO_AI_NOTICE =
+  'Trợ lý AI của đại lý sẽ tiếp tục hỗ trợ anh/chị. Khi cần gặp nhân viên, anh/chị cứ nhắn "gặp nhân viên" nhé.';
+
+/** Ô chọn trong hộp xác nhận "Trả về AI": có nhắn khách câu báo bot tiếp tục hỗ trợ hay không. */
+export function ReturnNoticeOption({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2 rounded-lg border bg-muted/40 p-3 text-sm">
+      <input type="checkbox" className="mt-0.5" checked={checked} onChange={e => onChange(e.target.checked)} />
+      <span>
+        <span className="font-medium">Nhắn khách biết bot tiếp tục hỗ trợ</span>
+        <span className="mt-1 block text-xs text-muted-fg">&ldquo;{BACK_TO_AI_NOTICE}&rdquo;</span>
+      </span>
+    </label>
+  );
+}
+
+/** Câu bổ sung vào thông báo sau khi trả về AI, theo việc có nhắn khách được hay không. */
+export function returnNote(asked: boolean, sent: boolean) {
+  if (!asked) return '';
+  return sent ? ' Đã nhắn khách.' : ' Chưa nhắn được khách (có thể ngoài cửa sổ 24 giờ của Meta).';
 }
