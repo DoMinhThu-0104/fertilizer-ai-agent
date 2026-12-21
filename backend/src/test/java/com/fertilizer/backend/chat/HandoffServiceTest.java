@@ -81,4 +81,39 @@ class HandoffServiceTest {
     void toHumanWithoutConversationChangesNothing() {
         assertFalse(handoff.toHuman("P-khong-co", "U-khong-co", "KHAC"));
     }
+
+    @Test
+    void staffCanTakeOverAnAiConversationAndSeeItInTheInbox() {
+        String page = "P-" + UUID.randomUUID();
+        String sender = "U-" + UUID.randomUUID();
+        incoming(page, sender, "Cho mình hỏi về phân hữu cơ", Instant.now());
+        long id = conversationId(page, sender);
+
+        var row = handoff.conversations(200).stream().filter(c -> c.id() == id).findFirst().orElseThrow();
+        assertEquals("AI", row.status());
+        assertEquals("IN", row.lastDirection());
+        assertEquals("Cho mình hỏi về phân hữu cơ", row.lastBody());
+        assertEquals(1, row.pendingReplies());
+
+        assertTrue(handoff.takeOver(id, "staff"));
+        assertFalse(handoff.takeOver(id, "staff")); // đã do nhân viên xử lý
+        assertTrue(store.isHandedToHuman(page, sender));
+        assertTrue(handoff.waiting().stream().anyMatch(h -> h.id() == id && HandoffService.STAFF_TAKEOVER.equals(h.reason())));
+    }
+
+    @Test
+    void retryPutsRecentFailedRepliesBackInTheQueue() {
+        String page = "P-" + UUID.randomUUID();
+        String sender = "U-" + UUID.randomUUID();
+        incoming(page, sender, "Tin lỗi", Instant.now());
+        incoming(page, sender, "Tin cũ lỗi", Instant.now().minusSeconds(30 * 3600));
+        long id = conversationId(page, sender);
+        JdbcClient.create(dataSource).sql("UPDATE message SET reply_status = 'FAILED', reply_attempts = 5 WHERE conversation_id = :id")
+                .param("id", id).update();
+
+        assertEquals(1, handoff.retryFailed(id, "staff"));
+        assertEquals(1, JdbcClient.create(dataSource)
+                .sql("SELECT count(*) FROM message WHERE conversation_id = :id AND reply_status = 'PENDING' AND reply_attempts = 0")
+                .param("id", id).query(Integer.class).single());
+    }
 }

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, Inbox, ShieldCheck, Users, BookOpen, Megaphone, ScrollText,
   SlidersHorizontal, Smartphone, Moon, Sun, Sprout, UserCheck, LogOut, Package,
-  ClipboardList, Bell, Menu, Search, X, AlertTriangle,
+  ClipboardList, Bell, Menu, Search, X, AlertTriangle, MessagesSquare,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { MockBanner } from '@/components/ui';
@@ -25,6 +25,7 @@ const positive = (v: unknown): number => (typeof v === 'number' && Number.isFini
 
 const nav: NavItem[] = [
   { href: '/', label: 'Tổng quan', group: 'Vận hành', icon: LayoutDashboard },
+  { href: '/inbox', label: 'Hội thoại', group: 'Vận hành', icon: MessagesSquare },
   { href: '/handoff', label: 'Chuyển người', group: 'Vận hành', icon: Inbox, badge: 'handoff' },
   { href: '/approvals', label: 'Chờ duyệt', group: 'Vận hành', icon: ShieldCheck, badge: 'approvals', mgr: true },
   { href: '/orders', label: 'Đơn hàng', group: 'Vận hành', icon: ClipboardList },
@@ -139,7 +140,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const blocked = nav.some(n => n.mgr && isActive(n.href, path)) && !manager;
   const counts: Record<BadgeKey, number> = { handoff: stats.handoff, approvals: stats.approvals };
   const totalAlerts = stats.handoff + (manager ? stats.approvals + stats.accounts : 0) + stats.lowStock;
-  const mobile = items.filter(n => ['/', '/handoff', '/approvals', '/orders', '/products'].includes(n.href));
+  const mobile = items.filter(n => ['/', '/inbox', '/handoff', '/orders', '/products'].includes(n.href));
   const currentLabel = nav.find(n => isActive(n.href, path))?.label ?? 'Phân Bón AI';
 
   const renderSidebarContent = () => (

@@ -39,6 +39,16 @@ for (const k of ['POSTGRES_HOST', 'POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASS
   else if (isPlaceholder(v)) fail(`${k} còn chứa giá trị mẫu`);
   else ok(`${k} đã đặt`);
 }
+
+console.log('\n── Trả lời Messenger ──');
+if (get('REPLY_WORKER_ENABLED').toLowerCase() === 'false') {
+  fail('REPLY_WORKER_ENABLED=false: backend nhận tin nhưng bot sẽ KHÔNG trả lời khách trên Messenger');
+} else {
+  ok('Worker trả lời bật');
+}
+const idle = Number(get('REPLY_IDLE_POLL_MS') || '1000');
+if (idle < 300000) warn(`REPLY_IDLE_POLL_MS=${idle}: worker quét DB thường xuyên, Neon miễn phí sẽ không ngủ (nên đặt 600000)`);
+else ok(`REPLY_IDLE_POLL_MS=${idle}`);
 if (get('POSTGRES_SSLMODE') === 'require') ok('POSTGRES_SSLMODE=require (Neon TLS)');
 else warn('POSTGRES_SSLMODE chưa đặt là "require" (bắt buộc khi dùng Neon)');
 

@@ -21,15 +21,24 @@ public class HandoffService {
     /** Lý do hội thoại chuyển sang nhân viên khi quản lý tắt bot (FE-08). */
     public static final String BOT_DISABLED = "BOT_TAT";
 
+    /** Lý do khi nhân viên chủ động tiếp nhận một hội thoại AI đang trả lời. */
+    public static final String STAFF_TAKEOVER = "NV_TIEP_NHAN";
+
     public static final Set<String> REASONS =
-            Set.of("KHACH_YEU_CAU", "GIAM_GIA", "HUY_DON", "HOAN_TIEN", "KHIEU_NAI", "KHAC", BOT_DISABLED);
+            Set.of("KHACH_YEU_CAU", "GIAM_GIA", "HUY_DON", "HOAN_TIEN", "KHIEU_NAI", "KHAC", BOT_DISABLED, STAFF_TAKEOVER);
 
     private static final Set<String> APPROVAL_KINDS = Set.of("GIAM_GIA", "HUY_DON", "HOAN_TIEN");
 
     public record HandoffItem(long id, String pageId, String senderId, String reason,
                               OffsetDateTime handoffAt, OffsetDateTime lastMessageAt) {}
 
-    public record MessageItem(String direction, String body, OffsetDateTime sentAt) {}
+    /** replyStatus chỉ có ở tin khách (IN): PENDING, PROCESSING, DONE, FAILED, EXPIRED. */
+    public record MessageItem(String direction, String body, OffsetDateTime sentAt, String replyStatus) {}
+
+    /** Một dòng trong hộp thư: hội thoại, tin cuối, tên khách nếu đã liên kết, số tin bot trả lời lỗi. */
+    public record ConversationItem(long id, String senderId, String status, String handoffReason,
+                                   OffsetDateTime lastMessageAt, String lastDirection, String lastBody,
+                                   String customerName, int failedReplies, int pendingReplies) {}
 
     public record ReplyTarget(long id, String pageId, String senderId, String status) {}
 
@@ -100,6 +109,84 @@ public class HandoffService {
                 .list();
     }
 
+    /** Hộp thư: mọi hội thoại (AI và nhân viên), mới nhất trước. */
+    public List<ConversationItem> conversations(int limit) {
+        return jdbc.sql("""
+                SELECT c.id, c.sender_id, c.status, c.handoff_reason, c.last_message_at,
+                       lm.direction AS last_direction, lm.body AS last_body, cu.display_name,
+                       (SELECT count(*) FROM message f WHERE f.conversation_id = c.id
+                            AND f.reply_status IN ('FAILED', 'EXPIRED')) AS failed,
+                       (SELECT count(*) FROM message p WHERE p.conversation_id = c.id
+                            AND p.reply_status IN ('PENDING', 'PROCESSING')) AS pending
+                FROM conversation c
+                LEFT JOIN LATERAL (
+                    SELECT direction, body FROM message m WHERE m.conversation_id = c.id
+                    ORDER BY m.id DESC LIMIT 1) lm ON true
+                LEFT JOIN customer_link cl ON cl.page_id = c.page_id AND cl.sender_id = c.sender_id
+                LEFT JOIN customer cu ON cu.id = cl.customer_id
+                ORDER BY c.last_message_at DESC
+                LIMIT :limit
+                """)
+                .param("limit", Math.max(1, Math.min(limit, 200)))
+                .query((rs, i) -> new ConversationItem(
+                        rs.getLong("id"),
+                        rs.getString("sender_id"),
+                        rs.getString("status"),
+                        rs.getString("handoff_reason"),
+                        rs.getObject("last_message_at", OffsetDateTime.class),
+                        rs.getString("last_direction"),
+                        preview(rs.getString("last_body")),
+                        rs.getString("display_name"),
+                        rs.getInt("failed"),
+                        rs.getInt("pending")))
+                .list();
+    }
+
+    private static String preview(String body) {
+        if (body == null) {
+            return null;
+        }
+        String one = body.replaceAll("\\s+", " ").strip();
+        return one.length() <= 120 ? one : one.substring(0, 117) + "...";
+    }
+
+    /** Nhân viên chủ động tiếp nhận hội thoại AI đang trả lời: AI ngừng trả lời hội thoại này. */
+    public boolean takeOver(long conversationId, String staffUsername) {
+        boolean changed = jdbc.sql("""
+                UPDATE conversation
+                SET status = 'NGUOI', handoff_reason = :reason, handoff_at = now()
+                WHERE id = :id AND status = 'AI'
+                """)
+                .param("reason", STAFF_TAKEOVER)
+                .param("id", conversationId)
+                .update() == 1;
+        if (changed) {
+            audit.record(staffUsername, "HANDOFF_TAKEOVER", "conversation:" + conversationId, null);
+        }
+        return changed;
+    }
+
+    /**
+     * Cho bot thử trả lời lại các tin bị lỗi (FAILED) trong 20 giờ gần đây, ví dụ sau khi sửa khóa API.
+     * Tin quá cũ giữ nguyên vì Meta không cho nhắn lại ngoài cửa sổ 24 giờ.
+     *
+     * @return số tin đưa lại vào hàng đợi
+     */
+    public int retryFailed(long conversationId, String staffUsername) {
+        int n = jdbc.sql("""
+                UPDATE message
+                SET reply_status = 'PENDING', reply_attempts = 0, reply_error = NULL, reply_next_at = now()
+                WHERE conversation_id = :id AND direction = 'IN' AND reply_status = 'FAILED'
+                  AND sent_at >= now() - interval '20 hours'
+                """)
+                .param("id", conversationId)
+                .update();
+        if (n > 0) {
+            audit.record(staffUsername, "REPLY_RETRY", "conversation:" + conversationId, String.valueOf(n));
+        }
+        return n;
+    }
+
     /** Tìm hội thoại theo mã để nhân viên gửi trả lời. */
     public Optional<ReplyTarget> findById(long conversationId) {
         return jdbc.sql("SELECT id, page_id, sender_id, status FROM conversation WHERE id = :id")
@@ -131,7 +218,7 @@ public class HandoffService {
             return storedMid;
         } catch (MessengerException e) {
             messages.saveOutgoing(target.pageId(), target.senderId(), "staff-err-" + UUID.randomUUID(),
-                    "[Gửi Messenger thất bại] " + clean);
+                    MessageStore.FAILED_PREFIX + " " + clean);
             audit.record(staffUsername, "HANDOFF_REPLY_FAILED", "conversation:" + conversationId, null);
             throw e;
         }
@@ -140,14 +227,15 @@ public class HandoffService {
     /** Tối đa 50 tin gần nhất, cũ trước, để nhân viên đọc ngữ cảnh. */
     public List<MessageItem> history(long conversationId) {
         List<MessageItem> items = new ArrayList<>(jdbc.sql("""
-                SELECT direction, body, sent_at FROM message
+                SELECT direction, body, sent_at, reply_status FROM message
                 WHERE conversation_id = :id ORDER BY sent_at DESC, id DESC LIMIT 50
                 """)
                 .param("id", conversationId)
                 .query((rs, i) -> new MessageItem(
                         rs.getString("direction"),
                         rs.getString("body"),
-                        rs.getObject("sent_at", OffsetDateTime.class)))
+                        rs.getObject("sent_at", OffsetDateTime.class),
+                        rs.getString("reply_status")))
                 .list());
         Collections.reverse(items);
         return items;
