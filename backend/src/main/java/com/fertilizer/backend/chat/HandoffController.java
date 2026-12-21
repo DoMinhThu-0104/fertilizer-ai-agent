@@ -25,6 +25,9 @@ public class HandoffController {
 
     public record ReplyRequest(@NotBlank @Size(max = 1900) String text) {}
 
+    /** notifyCustomer bỏ trống = không nhắn khách (giữ hành vi cũ cho client chưa gửi body). */
+    public record ReturnRequest(Boolean notifyCustomer) {}
+
     private final HandoffService handoff;
 
     public HandoffController(HandoffService handoff) {
@@ -75,7 +78,14 @@ public class HandoffController {
     }
 
     @PostMapping("/handoffs/{id}/return-to-ai")
-    public ResponseEntity<Void> returnToAi(@PathVariable long id) {
-        return handoff.toAi(id) ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+    public ResponseEntity<Map<String, Object>> returnToAi(
+            @PathVariable long id,
+            @RequestBody(required = false) ReturnRequest req,
+            Authentication authentication) {
+        boolean notify = req != null && Boolean.TRUE.equals(req.notifyCustomer());
+        HandoffService.ReturnResult r = handoff.returnToAi(id, authentication.getName(), notify);
+        return r.returned()
+                ? ResponseEntity.ok(Map.of("ok", true, "notified", r.notified()))
+                : ResponseEntity.notFound().build();
     }
 }
