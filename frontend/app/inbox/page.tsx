@@ -52,6 +52,12 @@ export default function InboxPage() {
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirm, setConfirm] = useState<'takeover' | 'return' | null>(null);
 
+  // /inbox?c=<id>: mở sẵn hội thoại (vd. từ Cổng khách chế độ nhân viên).
+  useEffect(() => {
+    const c = Number(new URLSearchParams(window.location.search).get('c'));
+    if (Number.isInteger(c) && c > 0) setSelectedId(c);
+  }, []);
+
   const all = data ?? [];
   const items = useMemo(() => {
     const needle = q.trim().toLowerCase();

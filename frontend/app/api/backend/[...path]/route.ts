@@ -26,6 +26,8 @@ const ALLOW: { m: string; re: RegExp; manager?: boolean }[] = [
   { m: 'POST', re: /^products$/, manager: true },
   { m: 'POST', re: /^products\/\d+\/update$/, manager: true },
   { m: 'GET', re: /^customers$/ },
+  { m: 'GET', re: /^portal\/customers$/ },
+  { m: 'GET', re: /^portal\/customers\/\d+$/ },
   { m: 'POST', re: /^customers$/ },
   { m: 'POST', re: /^customers\/\d+\/update$/, manager: true },
   { m: 'GET', re: /^orders$/ },
