@@ -74,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setDrawerOpen(false); setBellOpen(false); }, [path]);
 
-  const open = path.startsWith('/login') || path.startsWith('/portal') || path.startsWith('/gioi-thieu');
+  const open = path.startsWith('/login') || path.startsWith('/gioi-thieu');
 
   useEffect(() => {
     if (open) return;
