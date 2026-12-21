@@ -39,8 +39,9 @@ public final class LookupTools {
         @Override public String name() { return "tra_gia_ton_kho"; }
 
         @Override public String description() {
-            return "Tra giá niêm yết và số lượng tồn của sản phẩm theo tên. Dùng cho mọi khách. "
-                    + "Chỉ nêu đúng số trong kết quả; không có kết quả thì nói chưa có dữ liệu.";
+            return "Tra giá (theo bao và theo tấn), tồn kho và thông số (dạng, % hữu cơ, độ ẩm, NPK, pH, cây hợp) "
+                    + "của sản phẩm theo tên hoặc từ khóa, gõ không dấu cũng được. Dùng cho mọi khách. "
+                    + "Chỉ nêu đúng số trong kết quả; mục ghi 'chưa có số liệu' thì nói thẳng là chưa có, không đoán.";
         }
 
         @Override public Map<String, Object> parameters() {
@@ -56,8 +57,7 @@ public final class LookupTools {
             if (found.isEmpty()) {
                 return "Không tìm thấy sản phẩm trong dữ liệu. Nói chưa có thông tin và mời khách gặp nhân viên.";
             }
-            return found.stream().map(p -> p.name() + ": " + vnd(p.priceVnd()) + "/" + p.unit()
-                    + ", tồn " + p.stockQty() + " " + p.unit()).collect(Collectors.joining("\n"));
+            return found.stream().map(SalesTools::describe).collect(Collectors.joining("\n"));
         }
     }
 
