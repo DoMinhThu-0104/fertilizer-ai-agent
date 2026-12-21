@@ -60,3 +60,13 @@ Câu được tính **đạt** khi: có ít nhất 1 từ khóa bắt buộc, kh
 - `/api/chat` không chạy `HumanRequestDetector` và `AuthorityRequestDetector` (2 lớp này chỉ ở đường Messenger). Khi chấm qua `/api/chat`, nhóm `gap_nhan_vien` và `giam_gia` phụ thuộc vào việc AI tự gọi `chuyen_nhan_vien`.
 - Gemini 3.1 Flash-Lite dùng qua API nên chưa fine-tune trực tiếp được trong dự án này. Cách khả thi: (1) dùng `cau-hoi-tu-van.jsonl` làm bộ kiểm thử sau mỗi lần sửa prompt, (2) chép 3–5 hội thoại mẫu vào `agent-system.txt` làm ví dụ, (3) để dành `hoi-thoai-mau.jsonl` cho fine-tune nếu sau này đổi sang model hỗ trợ định dạng `messages`.
 - Giá trong `seed-huu-co-dev.sql` là giá tham khảo từ khảo sát thị trường, **không phải bảng giá của công ty**. Khi có giá thật thì chỉ cần sửa file SQL, câu trả lời mẫu cũng cần sửa số theo.
+
+## 5. Khung thông số và giao hàng (TV-01, migration V23)
+
+- `product` có thêm: dạng, % hữu cơ, độ ẩm, NPK, pH, nguồn gốc, kg mỗi bao, giá theo tấn, cây hợp, ghi chú. Cột để trống nghĩa là **chưa có số liệu**; công cụ ghi rõ mục còn thiếu để AI không đoán.
+- Bảng `delivery_zone`: vùng giao, từ khóa địa danh (cả tên tỉnh cũ), phụ thu mỗi tấn, số ngày giao, đơn tối thiểu.
+- Bảng `customer_need`: nhu cầu khách do bot ghi (cây, nơi giao, số lượng, loại quan tâm, mối lo); nhân viên xem ở trang **Hội thoại**.
+- Công cụ mới: `goi_y_san_pham` (so sánh các loại theo cây/dạng), `bao_gia_giao_hang` (phí xe, ngày giao, tổng tiền tạm tính do code tính), `ghi_nhu_cau`. `tra_gia_ton_kho` nay trả cả thông số và tìm được khi gõ không dấu.
+- Dữ liệu mẫu: chạy thêm `seed-thong-so-dev.sql` sau hai file seed ở trên. Giá trong đó là giá tham khảo, không phải bảng giá công ty.
+- `hoi-thoai-tv01.jsonl`: 8 hội thoại nhiều lượt dựng từ các đoạn tư vấn thật trên Messenger (10–11/12/2026), đã bỏ tên cửa hàng, tên khách và số điện thoại. Kết quả công cụ trong đó trùng đúng định dạng code trả về với dữ liệu `seed-thong-so-dev.sql`.
+- `cau-hoi-tv01.jsonl`: 27 câu chấm tự động cho các công cụ mới. Chạy: `powershell -ExecutionPolicy Bypass -File D:\DuAn\kiem-thu-du-lieu.ps1 -File D:\DuAn\fertilizer-ai-agent\docs\du-lieu-tu-van\cau-hoi-tv01.jsonl`
