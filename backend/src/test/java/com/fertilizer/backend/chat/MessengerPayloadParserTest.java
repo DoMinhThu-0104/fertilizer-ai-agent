@@ -46,8 +46,17 @@ class MessengerPayloadParserTest {
     }
 
     @Test
-    void skipsAttachmentWithoutText() {
-        assertTrue(parser.parse(payload("\"message\":{\"mid\":\"m3\",\"attachments\":[{\"type\":\"image\"}]}")).isEmpty());
+    void attachmentWithoutTextBecomesAPlaceholderMessage() {
+        var events = parser.parse(payload("\"message\":{\"mid\":\"m3\",\"attachments\":[{\"type\":\"image\"}]}"));
+        assertEquals(1, events.size());
+        assertEquals("[Tệp đính kèm: image]", events.get(0).text());
+        assertTrue(events.get(0).isAttachmentOnly());
+    }
+
+    @Test
+    void skipsStickersIncludingTheLikeButton() {
+        assertTrue(parser.parse(payload("\"message\":{\"mid\":\"m4\",\"sticker_id\":369239263222822,"
+                + "\"attachments\":[{\"type\":\"image\",\"payload\":{\"sticker_id\":369239263222822}}]}")).isEmpty());
     }
 
     @Test

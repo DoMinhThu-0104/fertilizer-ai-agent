@@ -80,6 +80,29 @@ public class MessengerSender {
         }
     }
 
+    /**
+     * Báo "đã xem" hoặc "đang soạn" (typing_on) cho khách trong lúc AI soạn câu trả lời.
+     * Chỉ là hiển thị: lỗi thì bỏ qua, không làm hỏng việc trả lời.
+     */
+    public void senderAction(String psid, String action) {
+        if (token == null || token.isBlank()) {
+            return;
+        }
+        try {
+            client.post()
+                    .uri("/me/messages")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(mapper.writeValueAsString(Map.of(
+                            "recipient", Map.of("id", psid),
+                            "sender_action", action)))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RuntimeException e) {
+            // bỏ qua
+        }
+    }
+
     /** Cắt câu trả lời dài thành nhiều tin, ưu tiên cắt ở xuống dòng hoặc khoảng trắng. */
     public static List<String> split(String text) {
         List<String> parts = new ArrayList<>();

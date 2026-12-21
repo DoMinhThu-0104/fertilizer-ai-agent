@@ -61,6 +61,9 @@ public class MessengerPayloadParser {
                 String senderId = item.get("sender") instanceof Map<?, ?> sender ? str(sender.get("id")) : null;
                 String mid = str(message.get("mid"));
                 String text = str(message.get("text"));
+                if ((text == null || text.isBlank()) && message.get("attachments") instanceof List<?> files) {
+                    text = attachmentText(files);
+                }
                 if (pageId == null || senderId == null || mid == null || text == null || text.isBlank()) {
                     continue;
                 }
@@ -71,6 +74,19 @@ public class MessengerPayloadParser {
             }
         }
         return events;
+    }
+
+    /** Ảnh, video, tệp... thành một dòng mô tả; nhãn dán (kể cả nút Like) thì bỏ qua, không cần trả lời. */
+    private static String attachmentText(List<?> files) {
+        for (Object fileObj : files) {
+            if (fileObj instanceof Map<?, ?> file) {
+                boolean sticker = file.get("payload") instanceof Map<?, ?> payload && payload.get("sticker_id") != null;
+                if (!sticker) {
+                    return MessengerEvent.attachmentText(str(file.get("type")));
+                }
+            }
+        }
+        return null;
     }
 
     private static String str(Object value) {

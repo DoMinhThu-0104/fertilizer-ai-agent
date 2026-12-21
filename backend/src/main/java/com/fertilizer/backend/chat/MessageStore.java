@@ -2,11 +2,16 @@ package com.fertilizer.backend.chat;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import javax.sql.DataSource;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fertilizer.backend.llm.LlmClient;
 
 /** Lưu tin nhắn vào hội thoại tương ứng (tạo hội thoại nếu khách nhắn lần đầu). */
 @Service
@@ -79,5 +84,42 @@ public class MessageStore {
                 .optional()
                 .map("NGUOI"::equals)
                 .orElse(false);
+    }
+
+    /** Tiền tố của tin nhân viên gõ nhưng Messenger không gửi được (khách chưa nhận). */
+    static final String FAILED_PREFIX = "[Gửi Messenger thất bại]";
+
+    /**
+     * Các tin trước tin {@code currentMid} trong cùng hội thoại, cũ trước, để AI hiểu ngữ cảnh.
+     * Tin bot đã gửi luôn được tính (kể cả khi gửi sau lúc tin hiện tại đến).
+     * Chỉ lấy tin trong {@code maxAgeHours} giờ gần đây, tối đa {@code limit} tin; bỏ tin gửi lỗi.
+     */
+    public List<LlmClient.Turn> recentTurns(String pageId, String senderId, String currentMid,
+                                            int limit, int maxAgeHours) {
+        List<LlmClient.Turn> turns = new ArrayList<>(jdbc.sql("""
+                SELECT m.direction, m.body FROM message m
+                JOIN conversation c ON c.id = m.conversation_id
+                WHERE c.page_id = :page AND c.sender_id = :sender
+                  AND m.sent_at >= now() - make_interval(hours => :hours)
+                  AND m.external_id IS DISTINCT FROM :mid
+                  -- tin khách đến sau tin đang xử lý thì chưa tính; tin đã gửi cho khách thì luôn tính
+                  AND (m.direction = 'OUT'
+                       OR m.id < COALESCE((SELECT id FROM message WHERE external_id = :mid), 9223372036854775807))
+                  AND m.body NOT LIKE :failed
+                ORDER BY m.id DESC
+                LIMIT :limit
+                """)
+                .param("page", pageId)
+                .param("sender", senderId)
+                .param("hours", maxAgeHours)
+                .param("mid", currentMid)
+                .param("failed", FAILED_PREFIX + "%")
+                .param("limit", limit)
+                .query((rs, i) -> new LlmClient.Turn(
+                        "IN".equals(rs.getString("direction")) ? "user" : "assistant",
+                        rs.getString("body")))
+                .list());
+        Collections.reverse(turns);
+        return turns;
     }
 }

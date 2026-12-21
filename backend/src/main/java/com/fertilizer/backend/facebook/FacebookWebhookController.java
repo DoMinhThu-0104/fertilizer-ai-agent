@@ -10,6 +10,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fertilizer.backend.chat.IncomingMessageSaved;
 import com.fertilizer.backend.chat.MessageStore;
 import com.fertilizer.backend.chat.MessengerEvent;
 import com.fertilizer.backend.chat.MessengerPayloadParser;
@@ -34,14 +36,17 @@ public class FacebookWebhookController {
     private final MessageStore store;
     private final String appSecret;
     private final String verifyToken;
+    private final ApplicationEventPublisher events;
 
     public FacebookWebhookController(
             MessengerPayloadParser parser,
             MessageStore store,
+            ApplicationEventPublisher events,
             @Value("${facebook.app-secret:}") String appSecret,
             @Value("${facebook.verify-token:}") String verifyToken) {
         this.parser = parser;
         this.store = store;
+        this.events = events;
         this.appSecret = appSecret;
         this.verifyToken = verifyToken;
     }
@@ -79,6 +84,9 @@ public class FacebookWebhookController {
             }
         }
         log.info("Facebook webhook: nhận {} tin, lưu mới {}", events.size(), saved);
+        if (saved > 0) {
+            this.events.publishEvent(new IncomingMessageSaved(saved)); // đánh thức ReplyWorker
+        }
         return ResponseEntity.ok().build();
     }
 

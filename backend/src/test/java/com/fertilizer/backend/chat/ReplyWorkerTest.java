@@ -77,4 +77,29 @@ class ReplyWorkerTest {
         verify(queue).markRetry(8, 2, "qua tai");
         verify(replies, never()).reply(event);
     }
+
+    @Test
+    void idleWorkerPollsRarelyUntilAWebhookWakesItUp() {
+        long[] now = {1_000_000};
+        ReplyWorker lazy = new ReplyWorker(queue, replies, direct, 10, 3, 20, 600_000, 120_000, () -> now[0]);
+        when(queue.claim(10)).thenReturn(List.of());
+
+        lazy.tick();                 // lần đầu: quét để nhặt tin sót
+        now[0] += 5_000;
+        lazy.tick();                 // đang rảnh: không chạm database
+        verify(queue, times(1)).claim(10);
+
+        lazy.onIncoming(new IncomingMessageSaved(1));
+        lazy.tick();
+        now[0] += 1_000;
+        lazy.tick();                 // trong khoảng hoạt động: quét mỗi lượt
+        verify(queue, times(3)).claim(10);
+
+        now[0] += 200_000;
+        lazy.tick();                 // hết khoảng hoạt động, chưa tới 10 phút: không quét
+        verify(queue, times(3)).claim(10);
+        now[0] += 600_000;
+        lazy.tick();
+        verify(queue, times(4)).claim(10);
+    }
 }
