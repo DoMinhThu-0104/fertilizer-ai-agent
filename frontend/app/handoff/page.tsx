@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, RotateCcw, Send } from 'lucide-react';
-import { Badge, ConfirmModal, EmptyState, Skeleton, Title } from '@/components/ui';
+import { Badge, ConfirmModal, EmptyState, ReturnNoticeOption, returnNote, Skeleton, Title } from '@/components/ui';
 import { useLive, Source } from '@/components/live';
 
 type Item = { id: number; pageId: string; senderId: string; reason: string; handoffAt: string; lastMessageAt: string };
@@ -39,6 +39,7 @@ export default function HandoffPage() {
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReturnId, setConfirmReturnId] = useState<number | null>(null);
+  const [notifyOnReturn, setNotifyOnReturn] = useState(true);
 
   const items = data ?? [];
   const selected = items.find(h => h.id === selectedId) ?? items[0] ?? null;
@@ -95,10 +96,15 @@ export default function HandoffPage() {
   }
 
   async function returnToAi(id: number) {
-    const r = await fetch(`/api/backend/handoffs/${id}/return-to-ai`, { method: 'POST' });
+    const r = await fetch(`/api/backend/handoffs/${id}/return-to-ai`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notifyCustomer: notifyOnReturn }),
+    });
     setConfirmReturnId(null);
     if (r.ok) {
-      setFeedback({ ok: true, text: `Đã trả hội thoại #${id} về cho AI.` });
+      const body = await r.json().catch(() => ({}));
+      setFeedback({ ok: true, text: `Đã trả hội thoại #${id} về cho AI.${returnNote(notifyOnReturn, body?.notified === true)}` });
       setSelectedId(null);
       reload();
     } else {
@@ -241,7 +247,9 @@ export default function HandoffPage() {
         confirmLabel="Trả về AI"
         onConfirm={() => confirmReturnId !== null && returnToAi(confirmReturnId)}
         onCancel={() => setConfirmReturnId(null)}
-      />
+      >
+        <ReturnNoticeOption checked={notifyOnReturn} onChange={setNotifyOnReturn} />
+      </ConfirmModal>
     </>
   );
 }
