@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bot, Hand, RefreshCw, RotateCcw, Search, UserRound } from 'lucide-react';
-import { Badge, ConfirmModal, EmptyState, Skeleton, Title } from '@/components/ui';
+import { Badge, ConfirmModal, EmptyState, ReturnNoticeOption, returnNote, Skeleton, Title } from '@/components/ui';
 import { useLive, Source } from '@/components/live';
 
 type Conv = {
@@ -58,6 +58,7 @@ export default function InboxPage() {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirm, setConfirm] = useState<'takeover' | 'return' | null>(null);
+  const [notifyOnReturn, setNotifyOnReturn] = useState(true);
 
   // /inbox?c=<id>: mở sẵn hội thoại (vd. từ Cổng khách chế độ nhân viên).
   useEffect(() => {
@@ -119,11 +120,19 @@ export default function InboxPage() {
   async function returnToAi() {
     if (!selected) return;
     setBusy(true);
-    const r = await fetch(`/api/backend/handoffs/${selected.id}/return-to-ai`, { method: 'POST' });
+    const r = await fetch(`/api/backend/handoffs/${selected.id}/return-to-ai`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notifyCustomer: notifyOnReturn }),
+    });
+    const body = r.ok ? await r.json().catch(() => ({})) : null;
     setBusy(false);
     setConfirm(null);
-    setFeedback(r.ok ? { ok: true, text: 'Đã trả hội thoại về cho AI.' } : { ok: false, text: 'Không trả được hội thoại về AI.' });
+    setFeedback(r.ok
+      ? { ok: true, text: `Đã trả hội thoại về cho AI.${returnNote(notifyOnReturn, body?.notified === true)}` }
+      : { ok: false, text: 'Không trả được hội thoại về AI.' });
     reload();
+    loadMessages(selected.id, true);
   }
 
   const counts = {
@@ -278,7 +287,9 @@ export default function InboxPage() {
         busy={busy}
         onConfirm={returnToAi}
         onCancel={() => setConfirm(null)}
-      />
+      >
+        <ReturnNoticeOption checked={notifyOnReturn} onChange={setNotifyOnReturn} />
+      </ConfirmModal>
     </>
   );
 }

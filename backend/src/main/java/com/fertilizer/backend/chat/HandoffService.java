@@ -42,6 +42,13 @@ public class HandoffService {
 
     public record ReplyTarget(long id, String pageId, String senderId, String status) {}
 
+    /** returned: hội thoại vừa về AI; notified: đã nhắn khách báo bot tiếp tục hỗ trợ. */
+    public record ReturnResult(boolean returned, boolean notified) {}
+
+    /** Câu nhắn khách khi nhân viên trả hội thoại về cho bot (cố định, không qua LLM). */
+    public static final String BACK_TO_AI_NOTICE =
+            "Trợ lý AI của đại lý sẽ tiếp tục hỗ trợ anh/chị. Khi cần gặp nhân viên, anh/chị cứ nhắn \"gặp nhân viên\" nhé.";
+
     private final JdbcClient jdbc;
     private final MessengerSender sender;
     private final MessageStore messages;
@@ -91,6 +98,32 @@ public class HandoffService {
                 """)
                 .param("id", conversationId)
                 .update() == 1;
+    }
+
+    /**
+     * Nhân viên trả hội thoại về cho bot, ghi nhật ký, và nếu được chọn thì nhắn khách một câu cố định.
+     * Không gửi được tin (cửa sổ 24 giờ, chưa có token) thì hội thoại vẫn về AI; nhật ký ghi notice_failed.
+     */
+    public ReturnResult returnToAi(long conversationId, String staffUsername, boolean notifyCustomer) {
+        Optional<ReplyTarget> target = findById(conversationId);
+        if (target.isEmpty() || !toAi(conversationId)) {
+            return new ReturnResult(false, false);
+        }
+        boolean notified = false;
+        if (notifyCustomer) {
+            ReplyTarget t = target.get();
+            try {
+                String mid = sender.send(t.senderId(), BACK_TO_AI_NOTICE);
+                String storedMid = (mid == null || mid.isBlank()) ? "staff-" + UUID.randomUUID() : mid;
+                messages.saveOutgoing(t.pageId(), t.senderId(), storedMid, BACK_TO_AI_NOTICE);
+                notified = true;
+            } catch (MessengerException e) {
+                notified = false;
+            }
+        }
+        String detail = notifyCustomer ? (notified ? "notice_sent" : "notice_failed") : null;
+        audit.record(staffUsername, "HANDOFF_RETURN_AI", "conversation:" + conversationId, detail);
+        return new ReturnResult(true, notified);
     }
 
     /** Hội thoại đang chờ nhân viên, cũ nhất trước. */
