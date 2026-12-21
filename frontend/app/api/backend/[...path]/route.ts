@@ -12,7 +12,7 @@ const ALLOW: { m: string; re: RegExp; manager?: boolean }[] = [
   { m: 'POST', re: /^bot-settings$/, manager: true },
   { m: 'GET', re: /^handoffs$/ },
   { m: 'GET', re: /^conversations$/ },
-  { m: 'GET', re: /^conversations\/\d+\/messages$/ },
+  { m: 'GET', re: /^conversations\/\d+\/(messages|need)$/ },
   { m: 'POST', re: /^conversations\/\d+\/(takeover|retry)$/ },
   { m: 'POST', re: /^handoffs\/\d+\/reply$/ },
   { m: 'POST', re: /^handoffs\/\d+\/return-to-ai$/ },
