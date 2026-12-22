@@ -95,6 +95,11 @@ public class ReplyService {
             if (!ctx.handedOff() && store.isHandedToHuman(event.pageId(), event.senderId())) {
                 return;
             }
+            // AI nói đã/sẽ chuyển nhân viên mà không gọi công cụ: chuyển thật để khách không phải chờ vô ích.
+            if (!ctx.handedOff() && HandoffClaimDetector.claimsHandoff(answer)) {
+                handoff.toHuman(event.pageId(), event.senderId(), "KHAC");
+                log.info("AI báo chuyển nhân viên nhưng chưa gọi công cụ: đã chuyển bằng code");
+            }
             send(event, answer);
         } finally {
             ConversationContext.close();
