@@ -118,6 +118,29 @@ class ReplyServiceTest {
     }
 
     @Test
+    void handsOffForRealWhenAiClaimsItWithoutCallingTheTool() {
+        when(store.isHandedToHuman("P1", "U1")).thenReturn(false);
+        when(agent.reply(anyList(), anyString())).thenReturn(new LlmClient.Reply("Mình đã chuyển nhân viên hỗ trợ bạn.", "test"));
+        when(sender.send(anyString(), anyString())).thenReturn("mid.out6");
+
+        service.reply(event);
+
+        verify(handoff).toHuman("P1", "U1", "KHAC");
+        verify(sender).send("U1", "Mình đã chuyển nhân viên hỗ trợ bạn.");
+    }
+
+    @Test
+    void doesNotHandOffWhenAiOnlyOffersIt() {
+        when(store.isHandedToHuman("P1", "U1")).thenReturn(false);
+        when(agent.reply(anyList(), anyString())).thenReturn(new LlmClient.Reply("Bạn có muốn mình chuyển nhân viên không?", "test"));
+        when(sender.send(anyString(), anyString())).thenReturn("mid.out7");
+
+        service.reply(event);
+
+        verify(handoff, never()).toHuman(anyString(), anyString(), anyString());
+    }
+
+    @Test
     void staffTakingOverWhileAiComposesSuppressesTheReply() {
         when(store.isHandedToHuman("P1", "U1")).thenReturn(false, true);
         when(agent.reply(anyList(), anyString())).thenReturn(new LlmClient.Reply("Câu trả lời của AI", "test"));
