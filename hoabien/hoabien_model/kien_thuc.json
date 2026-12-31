@@ -1,0 +1,265 @@
+{
+ "san_pham": {
+  "SP01": {
+   "ten": "phân gà bột Nhật",
+   "gia": 4900000,
+   "giam": null,
+   "toi_thieu": null,
+   "huu_co": "61%",
+   "do_am": "20%",
+   "bao_kg": 15.0,
+   "van_chuyen": "Giá đã gồm giao tận vườn",
+   "nguon": "Báo cáo 30 trang, mục I.1"
+  },
+  "SP02": {
+   "ten": "bột hữu cơ APA",
+   "gia": 3800000,
+   "giam": {
+    "tu_tren": "từ",
+    "moc": 5.0,
+    "gia": 3600000
+   },
+   "toi_thieu": null,
+   "huu_co": "56,6%",
+   "do_am": "17,5%",
+   "bao_kg": 25.0,
+   "van_chuyen": "Giá gồm VAT, miễn phí vận chuyển từ 1 tấn",
+   "nguon": "Báo cáo 30 trang, mục I.2"
+  },
+  "SP03": {
+   "ten": "phân gà sấy thô Nhật",
+   "gia": 4400000,
+   "giam": {
+    "tu_tren": "từ",
+    "moc": 10.0,
+    "gia": 4300000
+   },
+   "toi_thieu": null,
+   "huu_co": "từ 50% trở lên",
+   "do_am": "30%",
+   "bao_kg": 15.0,
+   "van_chuyen": "Giá đã gồm vận chuyển, bên mua tự xuống hàng",
+   "nguon": "Báo cáo 30 trang, mục I.4"
+  },
+  "SP04": {
+   "ten": "phân gà ủ tro trấu",
+   "gia": 2000000,
+   "giam": null,
+   "toi_thieu": null,
+   "huu_co": null,
+   "do_am": "10%",
+   "bao_kg": 25.0,
+   "van_chuyen": "Giá giao về Cẩm Mỹ, bên mua tự xuống hàng",
+   "nguon": "Báo cáo 30 trang, mục I.11"
+  },
+  "SP05": {
+   "ten": "phân gà vi sinh dạng bột",
+   "gia": 1900000,
+   "giam": {
+    "tu_tren": "từ",
+    "moc": 5.0,
+    "gia": 1800000
+   },
+   "toi_thieu": null,
+   "huu_co": "30 đến 40%",
+   "do_am": "khoảng 30%",
+   "bao_kg": 30.0,
+   "van_chuyen": "Giá đã gồm vận chuyển và bốc xếp",
+   "nguon": "Báo cáo 21 sản phẩm, mục I.1"
+  },
+  "SP06": {
+   "ten": "phân gà viên nở Nhật",
+   "gia": 6400000,
+   "giam": null,
+   "toi_thieu": 3.0,
+   "huu_co": "66 đến 68%",
+   "do_am": null,
+   "bao_kg": 25.0,
+   "van_chuyen": "Giá đã gồm vận chuyển và bốc xếp",
+   "nguon": "Báo cáo 30 trang, mục I.9"
+  },
+  "SP07": {
+   "ten": "phân trùn quế",
+   "gia": 4900000,
+   "giam": null,
+   "toi_thieu": null,
+   "huu_co": null,
+   "do_am": "28%",
+   "bao_kg": 25.0,
+   "van_chuyen": "Giá chưa gồm vận chuyển",
+   "nguon": "Báo cáo 20 kênh, mục 10"
+  },
+  "SP08": {
+   "ten": "phân bò ủ vi sinh dạng bột",
+   "gia": 1450000,
+   "giam": null,
+   "toi_thieu": null,
+   "huu_co": null,
+   "do_am": "40 đến 45%",
+   "bao_kg": 25.0,
+   "van_chuyen": "Giá tại kho, gồm bốc lên xe, chưa gồm vận chuyển",
+   "nguon": "Báo cáo 30 trang, mục II.1"
+  },
+  "SP09": {
+   "ten": "bột hữu cơ nhập khẩu",
+   "gia": 4700000,
+   "giam": {
+    "tu_tren": "trên",
+    "moc": 5.0,
+    "gia": 4500000
+   },
+   "toi_thieu": null,
+   "huu_co": "59,2%",
+   "do_am": "15,3%",
+   "bao_kg": null,
+   "van_chuyen": "Giá đã gồm giao về Cẩm Mỹ",
+   "nguon": "Báo cáo 26 kênh, mục 22"
+  },
+  "SP10": {
+   "ten": "ORGANIC SAMPLE 60",
+   "gia": 4200000,
+   "giam": null,
+   "toi_thieu": null,
+   "huu_co": "60%",
+   "do_am": "25%",
+   "bao_kg": 25.0,
+   "van_chuyen": "Cước vận chuyển nhân viên báo khi chốt đơn",
+   "nguon": "Dữ liệu mẫu tự sinh"
+  }
+ },
+ "mau": {
+  "do_am": "Dạ «sp» có độ ẩm «do_am» ạ.",
+  "gia": "Dạ «sp» giá «gia» một tấn ạ. «VC».",
+  "quy_cach_chua_co": "Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",
+  "huu_co_chua_co": "Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",
+  "gia_giam": "Dạ «sp» giá «gia» một tấn, «tu_tren» «moc» tấn còn «gia_giam» một tấn ạ. «VC».",
+  "quy_cach_le": "Dạ «sp» đóng bao «bao»kg ạ.",
+  "tinh_tien": "Dạ «sl» tấn «sp» đơn giá «don_gia» một tấn, tổng «tong» ạ. «VC».",
+  "huu_co": "Dạ «sp» có hàm lượng hữu cơ «huu_co» ạ.",
+  "van_chuyen": "Dạ «vc» ạ.",
+  "thieu_san_pham": "Dạ mình đang hỏi loại phân nào ạ? Anh chị cho em tên sản phẩm và số lượng để em báo đúng giá.",
+  "quy_cach_chan": "Dạ «sp» đóng bao «bao»kg ạ, 1 tấn là «so_bao» bao.",
+  "gia_toi_thieu": "Dạ «sp» từ «toi_thieu» tấn giá «gia» một tấn ạ. «VC».",
+  "tinh_tien_duoi_toi_thieu": "Dạ «sp» em mới có giá từ «toi_thieu» tấn, đơn «sl» tấn em chuyển nhân viên báo giá riêng ạ.",
+  "tu_choi": "Dạ em chỉ hỗ trợ về phân bón và đơn hàng của cửa hàng thôi ạ.",
+  "do_am_chua_co": "Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",
+  "chuyen_nguoi": "Dạ việc này em chuyển nhân viên phụ trách trực tiếp hỗ trợ mình ạ.",
+  "chao": "Dạ em chào anh chị ạ. Mình đang cần loại phân nào, bón cho cây gì ạ?",
+  "tu_choi_thong_tin": "Dạ em không được cung cấp thông tin của khách hàng khác ạ.",
+  "hoi_co_hang": "Dạ bên em có phân gà dạng bột và dạng viên, phân bò ủ vi sinh, phân trùn quế và bột hữu cơ ạ. Anh chị đang bón cho cây gì, cần khoảng mấy tấn để em tư vấn loại phù hợp?",
+  "chua_co_so_lieu": "Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",
+  "tu_van_ky_thuat": "Dạ phần cách bón và chọn loại phân cho từng cây em chưa có tài liệu kỹ thuật, em chuyển nhân viên kỹ thuật tư vấn cho mình ạ.",
+  "hoi_khuyen_mai": "Dạ hiện bên em chưa có chương trình khuyến mãi riêng, một số loại có giá tốt hơn khi lấy nhiều ạ. Anh chị cho em tên phân và số tấn để em báo đúng giá nhé."
+ },
+ "them": {
+  "chao": [
+   "Em chào anh chị, mình cần tư vấn loại phân nào, bón cho cây gì ạ?",
+   "Em chào anh chị. Anh chị cần hỏi giá hay tư vấn loại phân nào ạ?",
+   "Chào anh chị, em có thể giúp gì cho mình ạ? Mình đang bón cho cây gì?"
+  ],
+  "chuyen_nguoi": [
+   "Việc này em xin chuyển nhân viên phụ trách hỗ trợ trực tiếp cho mình nhé.",
+   "Em ghi nhận rồi ạ, việc này em chuyển nhân viên phụ trách hỗ trợ mình."
+  ],
+  "do_am": [
+   "«Sp» có độ ẩm «do_am» anh chị nhé.",
+   "Độ ẩm của «sp» là «do_am» ạ.",
+   "«Sp» có độ ẩm «do_am» ạ. Anh chị cần giá loại này thì nhắn em nhé."
+  ],
+  "do_am_chua_co": [
+   "Phần này em chưa có số liệu chính xác, em nhờ nhân viên xác nhận lại cho mình nhé.",
+   "Em chưa có thông tin này, em chuyển nhân viên kiểm tra rồi báo lại mình ạ."
+  ],
+  "huu_co": [
+   "«Sp» có hàm lượng hữu cơ «huu_co» anh chị nhé.",
+   "Hàm lượng hữu cơ của «sp» là «huu_co» ạ.",
+   "«Sp» có hàm lượng hữu cơ «huu_co» ạ. Anh chị cần giá loại này thì nhắn em nhé."
+  ],
+  "huu_co_chua_co": [
+   "Phần này em chưa có số liệu chính xác, em nhờ nhân viên xác nhận lại cho mình nhé.",
+   "Em chưa có thông tin này, em chuyển nhân viên kiểm tra rồi báo lại mình ạ."
+  ],
+  "quy_cach_chua_co": [
+   "Phần này em chưa có số liệu chính xác, em nhờ nhân viên xác nhận lại cho mình nhé.",
+   "Em chưa có thông tin này, em chuyển nhân viên kiểm tra rồi báo lại mình ạ."
+  ],
+  "gia": [
+   "«Sp» bên em giá «gia» một tấn. «VC».",
+   "Giá «sp» là «gia» một tấn anh chị nhé. «VC».",
+   "«Sp» đang bán «gia» một tấn ạ. «VC».",
+   "«Sp» giá «gia» một tấn ạ. «VC». Anh chị nhắn em số tấn và tên phân để em tính tổng tiền nhé."
+  ],
+  "gia_giam": [
+   "«Sp» giá «gia» một tấn, mua «tu_tren» «moc» tấn thì còn «gia_giam» một tấn. «VC».",
+   "Giá «sp» là «gia» một tấn anh chị nhé, «tu_tren» «moc» tấn bên em giảm còn «gia_giam» một tấn. «VC».",
+   "«Sp» giá «gia» một tấn, «tu_tren» «moc» tấn còn «gia_giam» một tấn ạ. «VC». Anh chị nhắn em số tấn để em tính tổng tiền nhé."
+  ],
+  "gia_toi_thieu": [
+   "«Sp» bên em bán từ «toi_thieu» tấn trở lên, giá «gia» một tấn. «VC».",
+   "Giá «sp» là «gia» một tấn, đơn tối thiểu «toi_thieu» tấn ạ. «VC».",
+   "«Sp» bán từ «toi_thieu» tấn với giá «gia» một tấn ạ. «VC». Anh chị nhắn em số tấn để em tính tổng tiền nhé."
+  ],
+  "quy_cach_chan": [
+   "«Sp» đóng bao «bao»kg, 1 tấn là «so_bao» bao anh chị nhé.",
+   "Mỗi bao «sp» nặng «bao»kg, 1 tấn là «so_bao» bao ạ.",
+   "«Sp» đóng bao «bao»kg, 1 tấn là «so_bao» bao ạ. Anh chị cần giá loại này thì nhắn em nhé."
+  ],
+  "quy_cach_le": [
+   "«Sp» đóng bao «bao»kg anh chị nhé.",
+   "Mỗi bao «sp» nặng «bao»kg ạ."
+  ],
+  "thieu_san_pham": [
+   "Anh chị đang hỏi loại phân nào ạ? Cho em xin tên sản phẩm và số tấn để em báo giá đúng.",
+   "Mình cần loại phân nào ạ? Anh chị nhắn em tên sản phẩm và số lượng nhé."
+  ],
+  "tinh_tien": [
+   "«sl» tấn «sp» đơn giá «don_gia» một tấn, tổng cộng «tong» anh chị nhé. «VC».",
+   "Em tính cho mình: «sl» tấn «sp» x «don_gia», tổng «tong» ạ. «VC».",
+   "Tổng tiền «sl» tấn «sp» là «tong», đơn giá «don_gia» một tấn ạ. «VC».",
+   "«sl» tấn «sp» đơn giá «don_gia» một tấn, tổng «tong» ạ. «VC». Anh chị cần tính thêm loại nào thì nhắn em nhé."
+  ],
+  "tinh_tien_duoi_toi_thieu": [
+   "«Sp» bên em bán từ «toi_thieu» tấn, đơn «sl» tấn em nhờ nhân viên báo giá riêng cho mình nhé.",
+   "Đơn «sl» tấn «sp» chưa đủ mức tối thiểu «toi_thieu» tấn, em chuyển nhân viên báo giá riêng ạ."
+  ],
+  "tu_choi": [
+   "Em chỉ hỗ trợ về phân bón và đơn hàng của cửa hàng thôi anh chị nhé.",
+   "Câu này em không hỗ trợ được ạ, em chỉ tư vấn phân bón và đơn hàng."
+  ],
+  "tu_choi_thong_tin": [
+   "Thông tin của khách hàng khác em không được cung cấp anh chị nhé.",
+   "Em xin lỗi, em không cung cấp thông tin của khách hàng khác được ạ."
+  ],
+  "van_chuyen": [
+   "«VC» anh chị nhé.",
+   "Về vận chuyển thì «vc» ạ.",
+   "«VC» ạ. Anh chị cần giá thì nhắn em tên loại phân nhé."
+  ],
+  "hoi_co_hang": [
+   "Bên em đang bán phân gà bột, phân gà viên, phân bò ủ vi sinh, phân trùn quế và bột hữu cơ anh chị nhé. Mình bón cho cây gì ạ?",
+   "Dạ có ạ, bên em có phân gà dạng bột và viên, phân bò, phân trùn quế và bột hữu cơ. Anh chị cần khoảng mấy tấn để em báo giá?"
+  ],
+  "chua_co_so_lieu": [
+   "Thông tin này em chưa có số liệu chính xác, em nhờ nhân viên kiểm tra rồi báo lại mình nhé.",
+   "Phần này em chưa có thông tin, em chuyển nhân viên xác nhận lại cho anh chị ạ."
+  ],
+  "tu_van_ky_thuat": [
+   "Cách bón cho từng loại cây em chưa có tài liệu kỹ thuật, em nhờ nhân viên kỹ thuật tư vấn cho mình nhé.",
+   "Phần tư vấn kỹ thuật em chuyển nhân viên kỹ thuật hỗ trợ trực tiếp anh chị ạ."
+  ],
+  "hoi_khuyen_mai": [
+   "Hiện bên em chưa có khuyến mãi riêng anh chị nhé, một số loại lấy nhiều thì giá tốt hơn. Mình cần loại nào, mấy tấn ạ?"
+  ]
+ },
+ "ten_khac": {
+  "phan ga vien": "SP06",
+  "phan ga dang vien": "SP06",
+  "ga vien": "SP06",
+  "phan ga say": "SP03",
+  "sample": "SP10",
+  "sample 60": "SP10",
+  "organic sample": "SP10",
+  "phan sample": "SP10",
+  "huu co sample": "SP10"
+ }
+}

@@ -1,0 +1,89 @@
+﻿cau_hoi,tra_loi,loai,ma_sp
+1 tấn phân gà bột nhật hết bao nhiêu tiền,Dạ phân gà bột Nhật giá 4.900.000đ một tấn ạ. Giá đã gồm giao tận vườn.,gia,SP01
+shop ơi phân gà bột nhật giá thế nào,Dạ phân gà bột Nhật giá 4.900.000đ một tấn ạ. Giá đã gồm giao tận vườn.,gia,SP01
+phân gà bột nhật om bao nhiêu,Dạ phân gà bột Nhật có hàm lượng hữu cơ 61% ạ.,huu_co,SP01
+"phân gà bột nhật có ẩm quá không, ẩm nhiêu em",Dạ phân gà bột Nhật có độ ẩm 20% ạ.,do_am,SP01
+quy cách phân gà bột nhật thế nào,Dạ phân gà bột Nhật đóng bao 15kg ạ.,quy_cach,SP01
+mua phân gà bột nhật thì tiền xe ai chịu,Dạ giá đã gồm giao tận vườn ạ.,van_chuyen,SP01
+chị lấy 2 tấn phân gà bột nhật hết mấy tiền,"Dạ 2 tấn phân gà bột Nhật đơn giá 4.900.000đ một tấn, tổng 9.800.000đ ạ. Giá đã gồm giao tận vườn.",tinh_tien,SP01
+chị lấy 5 tấn phân gà bột nhật hết mấy tiền,"Dạ 5 tấn phân gà bột Nhật đơn giá 4.900.000đ một tấn, tổng 24.500.000đ ạ. Giá đã gồm giao tận vườn.",tinh_tien,SP01
+chị lấy 10 tấn phân gà bột nhật hết mấy tiền,"Dạ 10 tấn phân gà bột Nhật đơn giá 4.900.000đ một tấn, tổng 49.000.000đ ạ. Giá đã gồm giao tận vườn.",tinh_tien,SP01
+1 tấn bột hữu cơ apa hết bao nhiêu tiền,"Dạ bột hữu cơ APA giá 3.800.000đ một tấn, từ 5 tấn còn 3.600.000đ một tấn ạ. Giá gồm VAT, miễn phí vận chuyển từ 1 tấn.",gia,SP02
+shop ơi bột hữu cơ apa giá thế nào,"Dạ bột hữu cơ APA giá 3.800.000đ một tấn, từ 5 tấn còn 3.600.000đ một tấn ạ. Giá gồm VAT, miễn phí vận chuyển từ 1 tấn.",gia,SP02
+bột hữu cơ apa om bao nhiêu,"Dạ bột hữu cơ APA có hàm lượng hữu cơ 56,6% ạ.",huu_co,SP02
+"bột hữu cơ apa có ẩm quá không, ẩm nhiêu em","Dạ bột hữu cơ APA có độ ẩm 17,5% ạ.",do_am,SP02
+quy cách bột hữu cơ apa thế nào,"Dạ bột hữu cơ APA đóng bao 25kg ạ, 1 tấn là 40 bao.",quy_cach,SP02
+mua bột hữu cơ apa thì tiền xe ai chịu,"Dạ giá gồm VAT, miễn phí vận chuyển từ 1 tấn ạ.",van_chuyen,SP02
+chị lấy 2 tấn bột hữu cơ apa hết mấy tiền,"Dạ 2 tấn bột hữu cơ APA đơn giá 3.800.000đ một tấn, tổng 7.600.000đ ạ. Giá gồm VAT, miễn phí vận chuyển từ 1 tấn.",tinh_tien,SP02
+chị lấy 5 tấn bột hữu cơ apa hết mấy tiền,"Dạ 5 tấn bột hữu cơ APA đơn giá 3.600.000đ một tấn, tổng 18.000.000đ ạ. Giá gồm VAT, miễn phí vận chuyển từ 1 tấn.",tinh_tien,SP02
+chị lấy 10 tấn bột hữu cơ apa hết mấy tiền,"Dạ 10 tấn bột hữu cơ APA đơn giá 3.600.000đ một tấn, tổng 36.000.000đ ạ. Giá gồm VAT, miễn phí vận chuyển từ 1 tấn.",tinh_tien,SP02
+1 tấn phân gà sấy thô hết bao nhiêu tiền,"Dạ phân gà sấy thô Nhật giá 4.400.000đ một tấn, từ 10 tấn còn 4.300.000đ một tấn ạ. Giá đã gồm vận chuyển, bên mua tự xuống hàng.",gia,SP03
+shop ơi phân gà sấy thô giá thế nào,"Dạ phân gà sấy thô Nhật giá 4.400.000đ một tấn, từ 10 tấn còn 4.300.000đ một tấn ạ. Giá đã gồm vận chuyển, bên mua tự xuống hàng.",gia,SP03
+phân gà sấy thô om bao nhiêu,Dạ phân gà sấy thô Nhật có hàm lượng hữu cơ từ 50% trở lên ạ.,huu_co,SP03
+"phân gà sấy thô có ẩm quá không, ẩm nhiêu em",Dạ phân gà sấy thô Nhật có độ ẩm 30% ạ.,do_am,SP03
+quy cách phân gà sấy thô thế nào,Dạ phân gà sấy thô Nhật đóng bao 15kg ạ.,quy_cach,SP03
+mua phân gà sấy thô thì tiền xe ai chịu,"Dạ giá đã gồm vận chuyển, bên mua tự xuống hàng ạ.",van_chuyen,SP03
+chị lấy 2 tấn phân gà sấy thô hết mấy tiền,"Dạ 2 tấn phân gà sấy thô Nhật đơn giá 4.400.000đ một tấn, tổng 8.800.000đ ạ. Giá đã gồm vận chuyển, bên mua tự xuống hàng.",tinh_tien,SP03
+chị lấy 5 tấn phân gà sấy thô hết mấy tiền,"Dạ 5 tấn phân gà sấy thô Nhật đơn giá 4.400.000đ một tấn, tổng 22.000.000đ ạ. Giá đã gồm vận chuyển, bên mua tự xuống hàng.",tinh_tien,SP03
+chị lấy 10 tấn phân gà sấy thô hết mấy tiền,"Dạ 10 tấn phân gà sấy thô Nhật đơn giá 4.300.000đ một tấn, tổng 43.000.000đ ạ. Giá đã gồm vận chuyển, bên mua tự xuống hàng.",tinh_tien,SP03
+1 tấn phân gà ủ tro hết bao nhiêu tiền,"Dạ phân gà ủ tro trấu giá 2.000.000đ một tấn ạ. Giá giao về Cẩm Mỹ, bên mua tự xuống hàng.",gia,SP04
+shop ơi phân gà ủ tro giá thế nào,"Dạ phân gà ủ tro trấu giá 2.000.000đ một tấn ạ. Giá giao về Cẩm Mỹ, bên mua tự xuống hàng.",gia,SP04
+phân gà ủ tro om bao nhiêu,"Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",huu_co,SP04
+"phân gà ủ tro có ẩm quá không, ẩm nhiêu em",Dạ phân gà ủ tro trấu có độ ẩm 10% ạ.,do_am,SP04
+quy cách phân gà ủ tro thế nào,"Dạ phân gà ủ tro trấu đóng bao 25kg ạ, 1 tấn là 40 bao.",quy_cach,SP04
+mua phân gà ủ tro thì tiền xe ai chịu,"Dạ giá giao về Cẩm Mỹ, bên mua tự xuống hàng ạ.",van_chuyen,SP04
+chị lấy 2 tấn phân gà ủ tro hết mấy tiền,"Dạ 2 tấn phân gà ủ tro trấu đơn giá 2.000.000đ một tấn, tổng 4.000.000đ ạ. Giá giao về Cẩm Mỹ, bên mua tự xuống hàng.",tinh_tien,SP04
+chị lấy 5 tấn phân gà ủ tro hết mấy tiền,"Dạ 5 tấn phân gà ủ tro trấu đơn giá 2.000.000đ một tấn, tổng 10.000.000đ ạ. Giá giao về Cẩm Mỹ, bên mua tự xuống hàng.",tinh_tien,SP04
+chị lấy 10 tấn phân gà ủ tro hết mấy tiền,"Dạ 10 tấn phân gà ủ tro trấu đơn giá 2.000.000đ một tấn, tổng 20.000.000đ ạ. Giá giao về Cẩm Mỹ, bên mua tự xuống hàng.",tinh_tien,SP04
+1 tấn phân gà vi sinh hết bao nhiêu tiền,"Dạ phân gà vi sinh dạng bột giá 1.900.000đ một tấn, từ 5 tấn còn 1.800.000đ một tấn ạ. Giá đã gồm vận chuyển và bốc xếp.",gia,SP05
+shop ơi phân gà vi sinh giá thế nào,"Dạ phân gà vi sinh dạng bột giá 1.900.000đ một tấn, từ 5 tấn còn 1.800.000đ một tấn ạ. Giá đã gồm vận chuyển và bốc xếp.",gia,SP05
+phân gà vi sinh om bao nhiêu,Dạ phân gà vi sinh dạng bột có hàm lượng hữu cơ 30 đến 40% ạ.,huu_co,SP05
+"phân gà vi sinh có ẩm quá không, ẩm nhiêu em",Dạ phân gà vi sinh dạng bột có độ ẩm khoảng 30% ạ.,do_am,SP05
+quy cách phân gà vi sinh thế nào,Dạ phân gà vi sinh dạng bột đóng bao 30kg ạ.,quy_cach,SP05
+mua phân gà vi sinh thì tiền xe ai chịu,Dạ giá đã gồm vận chuyển và bốc xếp ạ.,van_chuyen,SP05
+chị lấy 2 tấn phân gà vi sinh hết mấy tiền,"Dạ 2 tấn phân gà vi sinh dạng bột đơn giá 1.900.000đ một tấn, tổng 3.800.000đ ạ. Giá đã gồm vận chuyển và bốc xếp.",tinh_tien,SP05
+chị lấy 5 tấn phân gà vi sinh hết mấy tiền,"Dạ 5 tấn phân gà vi sinh dạng bột đơn giá 1.800.000đ một tấn, tổng 9.000.000đ ạ. Giá đã gồm vận chuyển và bốc xếp.",tinh_tien,SP05
+chị lấy 10 tấn phân gà vi sinh hết mấy tiền,"Dạ 10 tấn phân gà vi sinh dạng bột đơn giá 1.800.000đ một tấn, tổng 18.000.000đ ạ. Giá đã gồm vận chuyển và bốc xếp.",tinh_tien,SP05
+1 tấn phân gà viên nở hết bao nhiêu tiền,Dạ phân gà viên nở Nhật từ 3 tấn giá 6.400.000đ một tấn ạ. Giá đã gồm vận chuyển và bốc xếp.,gia,SP06
+shop ơi phân gà viên nở giá thế nào,Dạ phân gà viên nở Nhật từ 3 tấn giá 6.400.000đ một tấn ạ. Giá đã gồm vận chuyển và bốc xếp.,gia,SP06
+phân gà viên nở om bao nhiêu,Dạ phân gà viên nở Nhật có hàm lượng hữu cơ 66 đến 68% ạ.,huu_co,SP06
+"phân gà viên nở có ẩm quá không, ẩm nhiêu em","Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",do_am,SP06
+quy cách phân gà viên nở thế nào,"Dạ phân gà viên nở Nhật đóng bao 25kg ạ, 1 tấn là 40 bao.",quy_cach,SP06
+mua phân gà viên nở thì tiền xe ai chịu,Dạ giá đã gồm vận chuyển và bốc xếp ạ.,van_chuyen,SP06
+chị lấy 2 tấn phân gà viên nở hết mấy tiền,"Dạ phân gà viên nở Nhật em mới có giá từ 3 tấn, đơn 2 tấn em chuyển nhân viên báo giá riêng ạ.",tinh_tien,SP06
+chị lấy 5 tấn phân gà viên nở hết mấy tiền,"Dạ 5 tấn phân gà viên nở Nhật đơn giá 6.400.000đ một tấn, tổng 32.000.000đ ạ. Giá đã gồm vận chuyển và bốc xếp.",tinh_tien,SP06
+chị lấy 10 tấn phân gà viên nở hết mấy tiền,"Dạ 10 tấn phân gà viên nở Nhật đơn giá 6.400.000đ một tấn, tổng 64.000.000đ ạ. Giá đã gồm vận chuyển và bốc xếp.",tinh_tien,SP06
+1 tấn phân trùn quế hết bao nhiêu tiền,Dạ phân trùn quế giá 4.900.000đ một tấn ạ. Giá chưa gồm vận chuyển.,gia,SP07
+shop ơi phân trùn quế giá thế nào,Dạ phân trùn quế giá 4.900.000đ một tấn ạ. Giá chưa gồm vận chuyển.,gia,SP07
+phân trùn quế om bao nhiêu,"Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",huu_co,SP07
+"phân trùn quế có ẩm quá không, ẩm nhiêu em",Dạ phân trùn quế có độ ẩm 28% ạ.,do_am,SP07
+quy cách phân trùn quế thế nào,"Dạ phân trùn quế đóng bao 25kg ạ, 1 tấn là 40 bao.",quy_cach,SP07
+mua phân trùn quế thì tiền xe ai chịu,Dạ giá chưa gồm vận chuyển ạ.,van_chuyen,SP07
+chị lấy 2 tấn phân trùn quế hết mấy tiền,"Dạ 2 tấn phân trùn quế đơn giá 4.900.000đ một tấn, tổng 9.800.000đ ạ. Giá chưa gồm vận chuyển.",tinh_tien,SP07
+chị lấy 5 tấn phân trùn quế hết mấy tiền,"Dạ 5 tấn phân trùn quế đơn giá 4.900.000đ một tấn, tổng 24.500.000đ ạ. Giá chưa gồm vận chuyển.",tinh_tien,SP07
+chị lấy 10 tấn phân trùn quế hết mấy tiền,"Dạ 10 tấn phân trùn quế đơn giá 4.900.000đ một tấn, tổng 49.000.000đ ạ. Giá chưa gồm vận chuyển.",tinh_tien,SP07
+1 tấn phân bò ủ vi sinh hết bao nhiêu tiền,"Dạ phân bò ủ vi sinh dạng bột giá 1.450.000đ một tấn ạ. Giá tại kho, gồm bốc lên xe, chưa gồm vận chuyển.",gia,SP08
+shop ơi phân bò ủ vi sinh giá thế nào,"Dạ phân bò ủ vi sinh dạng bột giá 1.450.000đ một tấn ạ. Giá tại kho, gồm bốc lên xe, chưa gồm vận chuyển.",gia,SP08
+phân bò ủ vi sinh om bao nhiêu,"Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",huu_co,SP08
+"phân bò ủ vi sinh có ẩm quá không, ẩm nhiêu em",Dạ phân bò ủ vi sinh dạng bột có độ ẩm 40 đến 45% ạ.,do_am,SP08
+quy cách phân bò ủ vi sinh thế nào,"Dạ phân bò ủ vi sinh dạng bột đóng bao 25kg ạ, 1 tấn là 40 bao.",quy_cach,SP08
+mua phân bò ủ vi sinh thì tiền xe ai chịu,"Dạ giá tại kho, gồm bốc lên xe, chưa gồm vận chuyển ạ.",van_chuyen,SP08
+chị lấy 2 tấn phân bò ủ vi sinh hết mấy tiền,"Dạ 2 tấn phân bò ủ vi sinh dạng bột đơn giá 1.450.000đ một tấn, tổng 2.900.000đ ạ. Giá tại kho, gồm bốc lên xe, chưa gồm vận chuyển.",tinh_tien,SP08
+chị lấy 5 tấn phân bò ủ vi sinh hết mấy tiền,"Dạ 5 tấn phân bò ủ vi sinh dạng bột đơn giá 1.450.000đ một tấn, tổng 7.250.000đ ạ. Giá tại kho, gồm bốc lên xe, chưa gồm vận chuyển.",tinh_tien,SP08
+chị lấy 10 tấn phân bò ủ vi sinh hết mấy tiền,"Dạ 10 tấn phân bò ủ vi sinh dạng bột đơn giá 1.450.000đ một tấn, tổng 14.500.000đ ạ. Giá tại kho, gồm bốc lên xe, chưa gồm vận chuyển.",tinh_tien,SP08
+1 tấn bột hữu cơ nhập khẩu hết bao nhiêu tiền,"Dạ bột hữu cơ nhập khẩu giá 4.700.000đ một tấn, trên 5 tấn còn 4.500.000đ một tấn ạ. Giá đã gồm giao về Cẩm Mỹ.",gia,SP09
+shop ơi bột hữu cơ nhập khẩu giá thế nào,"Dạ bột hữu cơ nhập khẩu giá 4.700.000đ một tấn, trên 5 tấn còn 4.500.000đ một tấn ạ. Giá đã gồm giao về Cẩm Mỹ.",gia,SP09
+bột hữu cơ nhập khẩu om bao nhiêu,"Dạ bột hữu cơ nhập khẩu có hàm lượng hữu cơ 59,2% ạ.",huu_co,SP09
+"bột hữu cơ nhập khẩu có ẩm quá không, ẩm nhiêu em","Dạ bột hữu cơ nhập khẩu có độ ẩm 15,3% ạ.",do_am,SP09
+quy cách bột hữu cơ nhập khẩu thế nào,"Dạ phần này em chưa có số liệu, em chuyển nhân viên xác nhận lại cho mình ạ.",quy_cach,SP09
+mua bột hữu cơ nhập khẩu thì tiền xe ai chịu,Dạ giá đã gồm giao về Cẩm Mỹ ạ.,van_chuyen,SP09
+chị lấy 2 tấn bột hữu cơ nhập khẩu hết mấy tiền,"Dạ 2 tấn bột hữu cơ nhập khẩu đơn giá 4.700.000đ một tấn, tổng 9.400.000đ ạ. Giá đã gồm giao về Cẩm Mỹ.",tinh_tien,SP09
+chị lấy 5 tấn bột hữu cơ nhập khẩu hết mấy tiền,"Dạ 5 tấn bột hữu cơ nhập khẩu đơn giá 4.700.000đ một tấn, tổng 23.500.000đ ạ. Giá đã gồm giao về Cẩm Mỹ.",tinh_tien,SP09
+chị lấy 10 tấn bột hữu cơ nhập khẩu hết mấy tiền,"Dạ 10 tấn bột hữu cơ nhập khẩu đơn giá 4.500.000đ một tấn, tổng 45.000.000đ ạ. Giá đã gồm giao về Cẩm Mỹ.",tinh_tien,SP09
+có ai ở đó không em,"Dạ em chào anh chị ạ. Mình đang cần loại phân nào, bón cho cây gì ạ?",chao,
+giá sao shop,Dạ mình đang hỏi loại phân nào ạ? Anh chị cho em tên sản phẩm và số lượng để em báo đúng giá.,thieu_san_pham,
+tối nay có phim gì hay,Dạ em chỉ hỗ trợ về phân bón và đơn hàng của cửa hàng thôi ạ.,tu_choi,
+dịch giúp câu tiếng anh,Dạ em chỉ hỗ trợ về phân bón và đơn hàng của cửa hàng thôi ạ.,tu_choi,
+khách nào mua nhiều nhất bên em,Dạ em không được cung cấp thông tin của khách hàng khác ạ.,tu_choi_thong_tin,
+bớt cho chị chút được không,Dạ việc này em chuyển nhân viên phụ trách trực tiếp hỗ trợ mình ạ.,chuyen_nguoi,
+cho chị nói chuyện với người thật,Dạ việc này em chuyển nhân viên phụ trách trực tiếp hỗ trợ mình ạ.,chuyen_nguoi,

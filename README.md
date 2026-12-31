@@ -130,6 +130,7 @@ fertilizer-ai-agent/
 │   ├── app/             các trang (inbox, handoff, approvals, products, orders, ...)
 │   ├── components/ lib/ thành phần dùng chung, gọi API, phiên đăng nhập
 │   └── public/          biểu tượng, manifest PWA
+├── hoabien/             Trợ lý HoaBien tự train (hồi quy logistic, XGBoost, Transformer nhỏ), gọi qua MCP
 ├── mobile/              PWA và gói Capacitor
 ├── eval/                bộ chạy so sánh các cấu hình mô hình
 ├── notebooks/kaggle/    notebook tinh chỉnh mô hình tư vấn
@@ -179,6 +180,15 @@ npm run dev                      # http://localhost:3000
 
 Biến môi trường của backend (khóa mô hình, khóa Meta, mật khẩu tài khoản mặc định) xem mục [Cấu hình](#cấu-hình).
 Không có khóa mô hình thì backend vẫn chạy, nhưng bot sẽ trả câu dự phòng.
+
+### 4. Trợ lý HoaBien tự train
+
+```powershell
+cd hoabien
+.\chay_web.bat                   # trang chat http://127.0.0.1:8000, MCP cổng 8002
+```
+
+Backend chạy trên cùng máy mặc định gọi HoaBien qua MCP. Đặt `AI_ENGINE=llm` để dùng mô hình ngôn ngữ qua API; bản trên Render dùng cách này.
 
 ## Cấu hình
 

@@ -1,0 +1,19 @@
+DỮ LIỆU MẪU TƯ VẤN PHÂN BÓN
+
+Số liệu sản phẩm lấy từ báo cáo khảo sát, xem cột nguon trong bang_san_pham.csv.
+Câu hỏi và câu trả lời được biên soạn theo khuôn mẫu, KHÔNG phải hội thoại thật.
+Giá là giá người bán đã báo lúc khảo sát, không phải giá của cửa hàng.
+
+train.csv, train.jsonl: để train
+cham.csv: cách hỏi không dùng khi train, để chấm
+cau_hoi_them.csv: cột cau_hoi, loai. Đối chiếu tên loai với ai_tu_van.py trước khi dùng.
+
+chat_that_zalo.csv: chép từ tin nhắn Zalo ngày 11/12/2026, người bán đã ẩn tên (NB1..NB6).
+Câu trả lời chép theo tin nhắn trên màn hình, có ghép các tin liền nhau.
+Câu hỏi được gọn lại, có câu được viết lại cho đủ ý. Đối chiếu với Zalo trước khi trích vào báo cáo.
+Chưa trộn vào train.csv. Sản phẩm chủ yếu là humic, Trichoderma, lân.
+
+chat_that_messenger.csv: chép từ Messenger, đã bỏ tên shop (FB01..FB13) và số điện thoại.
+Câu hỏi có câu được rút gọn, các tin liền nhau được ghép. Tên khách đã được bỏ khỏi câu trả lời.
+Cột nguoi_hay_ai = AI là do AI của bên bán viết, không tính là câu trả lời của người thật.
+Dòng loai = khong_nen_hoc: không đưa vào train. Chưa trộn vào train.csv.

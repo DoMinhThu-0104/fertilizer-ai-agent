@@ -1,0 +1,34 @@
+HOABIEN - CÁCH CHẠY
+
+1. Chạy web: bấm đúp chay_web.bat trong D:\DuAn\HoaBien, hoặc mở Terminal của PyCharm và gõ .\chay_web.bat
+   Lần đầu sẽ tạo môi trường ảo .venv và cài thư viện, mất vài phút vì torch nặng.
+2. Khi cửa sổ lệnh hiện các địa chỉ dưới đây thì mở trình duyệt:
+     http://127.0.0.1:8000         trang chat của khách, không cần mật khẩu
+     http://127.0.0.1:8000/admin   trang quản trị, cần đăng nhập
+     http://127.0.0.1:8000/mcp     trang xem máy chủ MCP: 15 công cụ, 5 tài nguyên
+3. Đăng nhập trang quản trị: tên quantri, mật khẩu nằm trong file mat_khau_quan_tri.txt cùng thư mục.
+   Lần chạy đầu tiên chương trình tự tạo mật khẩu ngẫu nhiên. Muốn đổi thì sửa file đó rồi chạy lại web.
+4. Dừng web: đóng cửa sổ lệnh hoặc bấm Ctrl+C.
+
+Bot học từ nhân viên:
+- Trên trang quản trị, bấm Xem một cuộc trò chuyện rồi nhắn cho khách. Câu khách hỏi và câu nhân viên
+  trả lời hiện ở mục "Câu hỏi mới nhân viên đã trả lời".
+- Chọn đúng loại câu hỏi và sản phẩm, bấm "Đưa vào dữ liệu train". Câu đó được ghi vào
+  du_lieu\cau_hoi_nhan_vien.csv. Cứ bốn câu thì một câu được để riêng làm bộ chấm.
+- Train lại: bấm đúp dong_goi_du_lieu.bat để tạo du_lieu_hoabien.zip, mở notebook trong thư mục colab
+  trên Google Colab, kéo file zip vào bảng Tệp, bấm Chạy tất cả, tải hoabien_ket_qua.zip về,
+  chép thư mục hoabien_model trong đó đè lên thư mục hoabien_model ở đây.
+
+Nối với đồ án chính qua MCP:
+- Backend Spring Boot trong D:\DuAn\fertilizer-ai-agent mặc định gọi HoaBien qua MCP ở địa chỉ
+  http://127.0.0.1:8002/mcp, không gọi Gemini. Muốn so sánh với cách cũ thì đặt biến môi trường AI_ENGINE=llm.
+- Kiểm thử đầu cuối: bấm đúp D:\DuAn\cham-bot\chay_thu_hoabien_qua_mcp.bat. Kết quả ghi trong
+  thu_hoabien_qua_mcp_ket_qua.txt cùng thư mục.
+
+Ghi chú:
+- Đổi giá: sửa trên trang quản trị, không cần train lại.
+- Thành phần: điền cột thanh_phan trong du_lieu\bang_thanh_phan.csv.
+- Cước khu vực: thêm dòng vào du_lieu\bang_van_chuyen.csv.
+- Tên gọi khác của sản phẩm: thêm dòng vào du_lieu\ten_goi_khac.csv, viết không dấu.
+- Đơn nháp và tin nhắn lưu trong hoabien_web.db. Khi demo chỉ nhập tên, số điện thoại giả.
+- File thu_springboot.db là dữ liệu của lần kiểm thử Spring Boot, xoá được.

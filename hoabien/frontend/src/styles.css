@@ -1,0 +1,13 @@
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: #F9FAFB;
+  color: #111827;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.so { font-variant-numeric: tabular-nums; }
+.ant-table-thead > tr > th { font-weight: 600 !important; }
+.chat-cuon::-webkit-scrollbar { width: 8px; }
+.chat-cuon::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 4px; }

@@ -34,3 +34,15 @@ scripts/.issue-map
 
 # Vercel local project metadata
 .vercel/
+
+# HoaBien: môi trường, dữ liệu chạy và tin nhắn thật không đưa lên Git
+hoabien/.venv/
+hoabien/__pycache__/
+hoabien/*.db
+hoabien/mat_khau_quan_tri.txt
+hoabien/lich_su_train/
+hoabien/ban_cu_*/
+hoabien/du_lieu/chat_that_*.csv
+hoabien/du_lieu/cau_hoi_nhan_vien.csv
+hoabien/frontend/node_modules/
+.idea/

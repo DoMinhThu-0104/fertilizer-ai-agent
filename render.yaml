@@ -44,6 +44,10 @@ services:
       - key: APP_STAFF_PASSWORD
         sync: false
 
+      # ── Bộ trả lời: llm vì HoaBien (tự train) chạy trên máy cá nhân, Render không gọi tới được ──
+      - key: AI_ENGINE
+        value: llm
+
       # ── LLM (Gemini OpenAI-compatible) ──
       - key: LLM_BASE_URL
         sync: false
