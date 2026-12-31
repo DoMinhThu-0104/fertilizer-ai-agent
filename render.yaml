@@ -44,9 +44,16 @@ services:
       - key: APP_STAFF_PASSWORD
         sync: false
 
-      # ── Bộ trả lời: llm vì HoaBien (tự train) chạy trên máy cá nhân, Render không gọi tới được ──
+      # ── Bộ trả lời: hoabien là mô hình tự train, llm (Gemini) chỉ để so sánh ──
+      # HoaBien chạy ở dịch vụ riêng, xem hoabien/Dockerfile. Hai dịch vụ dùng chung khóa HOABIEN_KEY.
       - key: AI_ENGINE
-        value: llm
+        value: hoabien
+      - key: HOABIEN_MCP_URL
+        sync: false
+      - key: HOABIEN_KEY
+        sync: false
+      - key: HOABIEN_TIMEOUT_SECONDS
+        value: "120"
 
       # ── LLM (Gemini OpenAI-compatible) ──
       - key: LLM_BASE_URL

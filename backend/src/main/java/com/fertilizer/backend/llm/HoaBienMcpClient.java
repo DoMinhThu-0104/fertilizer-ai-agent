@@ -35,6 +35,7 @@ public class HoaBienMcpClient {
     private final HttpClient http;
     private final URI url;
     private final Duration timeout;
+    private final String key;
     private final JsonMapper mapper;
     private final AtomicLong nextId = new AtomicLong(1);
     private volatile String session;
@@ -42,11 +43,17 @@ public class HoaBienMcpClient {
     @Autowired
     public HoaBienMcpClient(@Value("${hoabien.mcp-url:http://127.0.0.1:8002/mcp}") String url,
                             @Value("${hoabien.timeout-seconds:30}") int timeoutSeconds,
+                            @Value("${hoabien.key:}") String key,
                             JsonMapper mapper) {
+        this.key = key == null ? "" : key.strip();
         this.url = URI.create(url);
         this.timeout = Duration.ofSeconds(timeoutSeconds);
         this.mapper = mapper;
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    }
+
+    HoaBienMcpClient(String url, int timeoutSeconds, JsonMapper mapper) {
+        this(url, timeoutSeconds, "", mapper);
     }
 
     /** Gọi công cụ tu_van của HoaBien. Kết quả gồm tra_loi, loai, tinh_huong, do_tin, nguon, có thể có phieu_ho_tro. */
@@ -136,6 +143,9 @@ public class HoaBienMcpClient {
                 .header("Accept", "application/json, text/event-stream")
                 .header("MCP-Protocol-Version", PROTOCOL)
                 .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body), StandardCharsets.UTF_8));
+        if (!key.isEmpty()) { // HoaBien chạy trên mạng thì đòi khóa, chạy trên máy thì không cần
+            b.header("Authorization", "Bearer " + key);
+        }
         if (sessionId != null && !sessionId.isBlank()) {
             b.header("Mcp-Session-Id", sessionId);
         }

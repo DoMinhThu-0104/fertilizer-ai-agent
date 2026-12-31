@@ -30,6 +30,7 @@ class HoaBienMcpClientTest {
     private final AtomicInteger sessions = new AtomicInteger();
     private volatile String liveSession;
     private volatile boolean expireOnce;
+    private volatile String lastAuth;
 
     @BeforeEach
     void start() throws IOException {
@@ -47,11 +48,21 @@ class HoaBienMcpClientTest {
         return new HoaBienMcpClient("http://127.0.0.1:" + server.getAddress().getPort() + "/mcp", 5, mapper);
     }
 
+    @Test
+    void guiKhoaKhiCoCauHinh() {
+        String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/mcp";
+        new HoaBienMcpClient(url, 5, " khoa-thu ", mapper).tuVan("giá bao nhiêu", "p");
+        assertEquals("Bearer khoa-thu", lastAuth);
+        client().tuVan("giá bao nhiêu", "p");
+        assertEquals(null, lastAuth);
+    }
+
     @SuppressWarnings("unchecked")
     private void handle(HttpExchange ex) throws IOException {
         Map<String, Object> msg = mapper.readValue(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8), Map.class);
         String method = String.valueOf(msg.get("method"));
         methods.add(method);
+        lastAuth = ex.getRequestHeaders().getFirst("Authorization");
         String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
         if ("initialize".equals(method)) {
             liveSession = "s" + sessions.incrementAndGet();
