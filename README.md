@@ -115,7 +115,7 @@ flowchart LR
 | Backend | Java 21, Spring Boot 4.1 (Web MVC, Security, JDBC), Flyway |
 | Cơ sở dữ liệu | PostgreSQL 17 (Neon khi triển khai) |
 | Web | Next.js 16, React 19, Tailwind CSS 4, Recharts, TypeScript |
-| Mô hình ngôn ngữ | API tương thích OpenAI (mặc định Gemini Flash-Lite); thử nghiệm Qwen3-4B tinh chỉnh QLoRA |
+| Mô hình trả lời | HoaBien tự train (thư mục [hoabien/](hoabien/)); để so sánh: API tương thích OpenAI (Gemini Flash-Lite), Qwen3-4B tinh chỉnh QLoRA |
 | Di động | PWA, Capacitor |
 | Hạ tầng | Docker Compose (cục bộ), Render (backend), Vercel (web), GitHub Actions |
 | Kiểm thử | JUnit 5 + Spring Boot Test, script webhook, smoke test |
@@ -188,7 +188,7 @@ cd hoabien
 .\chay_web.bat                   # trang chat http://127.0.0.1:8000, MCP cổng 8002
 ```
 
-Backend chạy trên cùng máy mặc định gọi HoaBien qua MCP. Đặt `AI_ENGINE=llm` để dùng mô hình ngôn ngữ qua API; bản trên Render dùng cách này.
+Backend chạy trên cùng máy mặc định gọi HoaBien qua MCP. Bản trên Render cũng dùng HoaBien, chạy ở dịch vụ riêng có khóa (`hoabien/may_chu_mang.py`). Đặt `AI_ENGINE=llm` để dùng mô hình ngôn ngữ qua API khi cần so sánh.
 
 ## Cấu hình
 
