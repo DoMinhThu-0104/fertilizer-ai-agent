@@ -5,7 +5,7 @@ HOABIEN - CÁCH CHẠY
 2. Khi cửa sổ lệnh hiện các địa chỉ dưới đây thì mở trình duyệt:
      http://127.0.0.1:8000         trang chat của khách, không cần mật khẩu
      http://127.0.0.1:8000/admin   trang quản trị, cần đăng nhập
-     http://127.0.0.1:8000/mcp     trang xem máy chủ MCP: 15 công cụ, 5 tài nguyên
+     http://127.0.0.1:8000/mcp     trang xem máy chủ MCP: 15 công cụ và các tài nguyên
 3. Đăng nhập trang quản trị: tên quantri, mật khẩu nằm trong file mat_khau_quan_tri.txt cùng thư mục.
    Lần chạy đầu tiên chương trình tự tạo mật khẩu ngẫu nhiên. Muốn đổi thì sửa file đó rồi chạy lại web.
 4. Dừng web: đóng cửa sổ lệnh hoặc bấm Ctrl+C.
@@ -15,7 +15,9 @@ Bot học từ nhân viên:
   trả lời hiện ở mục "Câu hỏi mới nhân viên đã trả lời".
 - Chọn đúng loại câu hỏi và sản phẩm, bấm "Đưa vào dữ liệu train". Câu đó được ghi vào
   du_lieu\cau_hoi_nhan_vien.csv. Cứ bốn câu thì một câu được để riêng làm bộ chấm.
-- Train lại: bấm đúp dong_goi_du_lieu.bat để tạo du_lieu_hoabien.zip, mở notebook trong thư mục colab
+- LƯU Ý: notebook Colab là bản trước nâng cấp ngày 30/12/2026. Chép kết quả của nó về sẽ làm mất
+  bản nâng cấp đang chạy.
+- Train lại (cách cũ): bấm đúp dong_goi_du_lieu.bat để tạo du_lieu_hoabien.zip, mở notebook trong thư mục colab
   trên Google Colab, kéo file zip vào bảng Tệp, bấm Chạy tất cả, tải hoabien_ket_qua.zip về,
   chép thư mục hoabien_model trong đó đè lên thư mục hoabien_model ở đây.
 
@@ -31,4 +33,4 @@ Ghi chú:
 - Cước khu vực: thêm dòng vào du_lieu\bang_van_chuyen.csv.
 - Tên gọi khác của sản phẩm: thêm dòng vào du_lieu\ten_goi_khac.csv, viết không dấu.
 - Đơn nháp và tin nhắn lưu trong hoabien_web.db. Khi demo chỉ nhập tên, số điện thoại giả.
-- File thu_springboot.db là dữ liệu của lần kiểm thử Spring Boot, xoá được.
+- Biểu đồ train: chạy python train_nang_cap.py. Bộ đoán khách từ chối: train_tu_choi.py.

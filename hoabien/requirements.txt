@@ -3,3 +3,4 @@ xgboost>=3.2,<3.6
 joblib==1.6.0
 mcp==2.3.0
 torch
+matplotlib

@@ -4,9 +4,12 @@ Số liệu sản phẩm lấy từ báo cáo khảo sát, xem cột nguon trong
 Câu hỏi và câu trả lời được biên soạn theo khuôn mẫu, KHÔNG phải hội thoại thật.
 Giá là giá người bán đã báo lúc khảo sát, không phải giá của cửa hàng.
 
-train.csv, train.jsonl: để train
+train.csv: để train
 cham.csv: cách hỏi không dùng khi train, để chấm
-cau_hoi_them.csv: cột cau_hoi, loai. Đối chiếu tên loai với ai_tu_van.py trước khi dùng.
+cau_hoi_them.csv: cột cau_hoi, loai. Dùng để train.
+cau_hoi_soan_them.csv: 1.408 câu soạn thêm có AI hỗ trợ khi nâng cấp ngày 30/12/2026, dùng để train.
+cau_tu_choi.csv: câu khách từ chối do AI viết, rà nhãn bằng tay, để train bộ đoán từ chối.
+cau_hoi_mau_tu_van.csv: câu hỏi mẫu tư vấn, 44 câu để riêng để chấm, còn lại để train.
 
 chat_that_zalo.csv: chép từ tin nhắn Zalo ngày 11/12/2026, người bán đã ẩn tên (NB1..NB6).
 Câu trả lời chép theo tin nhắn trên màn hình, có ghép các tin liền nhau.

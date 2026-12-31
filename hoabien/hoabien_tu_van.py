@@ -34,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 THU_MUC = "hoabien_model"
 CONG_MCP = int(os.environ.get("HOABIEN_CONG_MCP", "8002"))  # đổi cổng khi chạy thử song song
-NGUONG = 0.35  # độ tin thấp hơn mức này thì chuyển nhân viên
+NGUONG = 0.35  # độ tin thấp hơn mức này thì hỏi lại một lần, vẫn chưa rõ thì chuyển nhân viên
 
 for _s in (sys.stdout, sys.stderr):
     try:
